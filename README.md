@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🚖 Uber Clone Architecture
+# 🚖 Space Walk
 
 **A Production-Inspired Ride Hailing Platform**
 
