@@ -1,10 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const mapController = require('../controllers/map.controller');
-const authMiddleware = require('../middlewares/auth.middleware');
+const eitherAuthMiddleware = require('../middlewares/eitherAuthMiddleware');
 
-// Added authMiddleware so that only authenticated users can access the mapping API (standard practice)
-router.get('/get-coordinates', authMiddleware, mapController.getCoordinates);
-router.get('/suggestions', authMiddleware, mapController.getSuggestions);
+router.get('/get-coordinates', eitherAuthMiddleware, mapController.getCoordinates);
+router.get('/suggestions', eitherAuthMiddleware, mapController.getSuggestions);
 
 module.exports = router;

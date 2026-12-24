@@ -1,10 +1,11 @@
 import axios from 'axios';
 
+const BASE_URL = import.meta.env.VITE_BASE_URL || 'https://uber-clone-l9xh.onrender.com';
+
 const api = axios.create({
-    baseURL: 'https://uber-clone-l9xh.onrender.com',
+    baseURL: BASE_URL,
 });
 
-// Automatically attach driver JWT to every request
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem('token');
     if (token) {

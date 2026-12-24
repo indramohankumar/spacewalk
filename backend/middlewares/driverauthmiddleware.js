@@ -1,32 +1,25 @@
-const jwt=require('jsonwebtoken');
-const Driver=require('../models/drivermodel');
-const driverAuthMiddleware=async(req,res,next)=>{
-    try{
-        const authHeader=req.headers.authorization;
-        if(!authHeader||!authHeader.startsWith('Bearer ')){
-            return res.status(401).json({
-                success:false,
-                message:"unauthorized access"
-            })
+const Driver = require('../models/drivermodel');
+const { extractAndVerifyToken } = require('../utils/authHelper');
+
+const driverAuthMiddleware = async (req, res, next) => {
+    try {
+        const { error, token, decoded } = await extractAndVerifyToken(req);
+        if (error) {
+            return res.status(401).json({ success: false, message: error });
         }
-        const token=authHeader.split(' ')[1];
-        const decoded=jwt.verify(token,process.env.JWT_SECRET);
-        const driver=await Driver.findById(decoded._id);
-        if(!driver){
-            return res.status(401).json({
-                success:false,
-                message:"driver not found"
-            })
+
+        const driver = await Driver.findById(decoded._id);
+        if (!driver) {
+            return res.status(401).json({ success: false, message: 'Driver not found' });
         }
-        req.driver=driver;
+
+        req.driver = driver;
+        req.token = token;
         next();
-    }catch(error){
-        console.error(error);
-        return res.status(401).json({
-            success:false,
-            message:"invalid token"
-            })
-        }
-            }
-module.exports=driverAuthMiddleware;
-    
+    } catch (err) {
+        console.error(err);
+        return res.status(401).json({ success: false, message: 'Invalid token' });
+    }
+};
+
+module.exports = driverAuthMiddleware;

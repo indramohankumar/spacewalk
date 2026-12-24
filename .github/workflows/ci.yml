@@ -11,36 +11,35 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: 📥 Checkout repository
+    - name: Checkout repository
       uses: actions/checkout@v4
 
-    - name: ⚙️ Setup Node.js
+    - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '20' # Use Node 20
+        node-version: '20'
         cache: 'npm'
         cache-dependency-path: |
           backend/package-lock.json
           frontend/rider/package-lock.json
           frontend/driver/package-lock.json
 
-    - name: 🚀 Install Backend Dependencies
+    - name: Install and Test Backend
       run: |
         cd backend
-        npm install
+        npm ci
+        npm test
 
-    - name: 🚗 Install Rider App Dependencies
+    - name: Install, Lint, and Build Rider App
       run: |
         cd frontend/rider
-        npm install
+        npm ci
+        npm run lint
+        npm run build
 
-    - name: 🚕 Install Driver App Dependencies
+    - name: Install, Lint, and Build Driver App
       run: |
         cd frontend/driver
-        npm install
-
-    # If you had automated tests (like Jest), you would run them here!
-    # - name: Run Backend Tests
-    #   run: |
-    #     cd backend
-    #     npm test
+        npm ci
+        npm run lint
+        npm run build

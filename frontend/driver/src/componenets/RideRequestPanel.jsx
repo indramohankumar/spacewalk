@@ -1,18 +1,25 @@
-import React from "react";
+import React from 'react';
 
 function RideRequestPanel({ ride, onAccept, onReject }) {
     if (!ride) return null;
 
     return (
-        <div className="w-full rounded-2xl border border-neutral-200 bg-white p-5 shadow-xl shadow-neutral-900/5">
+        <div className="fixed bottom-0 left-0 right-0 z-20 rounded-t-2xl border-t border-neutral-200 bg-white p-5 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-lg font-bold text-neutral-900">New Ride Request</h2>
+                <div>
+                    <h2 className="text-lg font-bold text-neutral-900">New Ride Request</h2>
+                    {ride.vehicleType && (
+                        <span className="text-xs font-medium text-neutral-500">
+                            {ride.vehicleType} {ride.distance ? `• ${ride.distance} km` : ''}
+                        </span>
+                    )}
+                </div>
                 <span className="rounded-full bg-black px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white">
                     Live
                 </span>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
                 <div className="rounded-xl bg-neutral-100 p-3">
                     <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Pickup</p>
                     <p className="mt-1 text-sm font-medium text-neutral-900">{ride.pickup}</p>
@@ -25,7 +32,7 @@ function RideRequestPanel({ ride, onAccept, onReject }) {
 
                 <div className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white p-3">
                     <p className="text-sm font-semibold text-neutral-600">Estimated Fare</p>
-                    <p className="text-xl font-extrabold text-neutral-900">Rs {ride.fare}</p>
+                    <p className="text-xl font-extrabold text-neutral-900">₹{ride.fare}</p>
                 </div>
             </div>
 

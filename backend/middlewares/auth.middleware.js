@@ -1,31 +1,25 @@
-const jwt=require('jsonwebtoken');
-const User=require('../models/usermodel');
-const authMiddleware=async(req,res,next)=>{
-    try{
-        const authHeader=req.headers.authorization;
-        if(!authHeader||!authHeader.startsWith('Bearer ')){
-            return res.status(401).json({
-                sucess:false,
-                message:"unauthorized access"
-            })
+const User = require('../models/usermodel');
+const { extractAndVerifyToken } = require('../utils/authHelper');
+
+const authMiddleware = async (req, res, next) => {
+    try {
+        const { error, token, decoded } = await extractAndVerifyToken(req);
+        if (error) {
+            return res.status(401).json({ success: false, message: error });
         }
-        const token=authHeader.split(' ')[1];
-        const decoded=jwt.verify(token,process.env.JWT_SECRET);
-        const user=await User.findById(decoded._id);
-        if(!user){
-            return res.status(401).json({
-                success:false,
-                message:"user not found"
-            })
+
+        const user = await User.findById(decoded._id);
+        if (!user) {
+            return res.status(401).json({ success: false, message: 'User not found' });
         }
-        req.user=user;
+
+        req.user = user;
+        req.token = token;
         next();
-    }catch(error){
-        console.error(error);
-        return res.status(401).json({
-            success:false,
-            message:"invalid token"
-        })
+    } catch (err) {
+        console.error(err);
+        return res.status(401).json({ success: false, message: 'Invalid token' });
     }
-}
-module.exports=authMiddleware;
+};
+
+module.exports = authMiddleware;
