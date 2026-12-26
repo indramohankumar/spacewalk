@@ -29,15 +29,14 @@ export function BrandLogo({ size = 'md', showTagline = false }) {
 }
 
 /**
- * Enhanced photorealistic studio flagship photograph with directional edge feathering
- * that preserves the wet-asphalt studio reflections while blending cleanly into #080808.
+ * Photorealistic studio flagship photograph with seamless dark edge blending
  */
 export function HeroSupercar({ className = '' }) {
   return (
-    <div className={`relative w-full select-none overflow-hidden rounded-2xl ${className}`}>
-      {/* Subtle overhead yellow studio rim light */}
+    <div className={`relative w-full select-none ${className}`}>
+      {/* Subtle overhead yellow studio rim aura */}
       <div
-        className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-4/5 h-44 blur-3xl opacity-35"
+        className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 w-3/4 h-40 blur-3xl opacity-35"
         style={{
           background:
             'radial-gradient(ellipse at center, rgba(255,212,0,0.32) 0%, transparent 72%)',
@@ -47,15 +46,12 @@ export function HeroSupercar({ className = '' }) {
       <img
         src="/images/hero-car.jpg"
         alt="Space Walk matte black performance sedan"
-        className="w-full h-auto object-cover contrast-[1.07] brightness-[1.04] saturate-[1.05]"
-      />
-
-      {/* Directional studio vignette: dissolves edges smoothly into #080808 while keeping wet asphalt */}
-      <div
-        className="pointer-events-none absolute inset-0"
+        className="w-full h-auto object-cover rounded-2xl contrast-[1.08] brightness-[1.04] saturate-[1.06] drop-shadow-[0_24px_48px_rgba(0,0,0,0.9)] relative z-10"
         style={{
-          background:
-            'linear-gradient(to right, #080808 0%, transparent 16%, transparent 86%, #080808 100%), linear-gradient(to bottom, #080808 0%, transparent 14%, transparent 80%, #080808 100%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 88% 82% at 52% 52%, black 55%, transparent 98%)',
+          maskImage:
+            'radial-gradient(ellipse 88% 82% at 52% 52%, black 55%, transparent 98%)',
         }}
       />
     </div>
