@@ -11,7 +11,6 @@ import {
   History,
   LayoutDashboard,
   Loader2,
-  Sparkles,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import LocationSearchPanel from '../components/LocationSearchPanel';
@@ -21,6 +20,7 @@ import WaitingForDriverPanel from '../components/WaitingForDriverPanel';
 import DriverDetailsPanel from '../components/DriverDetailsPanel';
 import LiveMap from '../components/LiveMap';
 import Navbar from '../components/Navbar';
+import { BrandLogo } from '../components/AutomotiveArt';
 import api from '../services/api';
 import socket from '../services/socket';
 import { AuthContext } from '../context/AuthContext';
@@ -82,7 +82,6 @@ function Home() {
   const userId = user?._id;
   const preferredVehicle = location.state?.preferredVehicle;
 
-  // Restore active ride on mount / page refresh
   useEffect(() => {
     if (!userId) return;
 
@@ -102,7 +101,6 @@ function Home() {
     restoreCurrentRide();
   }, [userId]);
 
-  // Connect authenticated socket
   useEffect(() => {
     if (!userId) return;
     const token = localStorage.getItem('token');
@@ -130,7 +128,8 @@ function Home() {
     socket.on('ride-accepted', (ride) => {
       setCurrentRide((prev) => ({ ...prev, ...ride }));
       setRidePhase(RidePhase.ACCEPTED);
-      toast.success('Captain matched and en route!');
+      setSheetCollapsed(false);
+      toast.success('Driver is on the way!');
     });
     socket.on('driver-location-update', (loc) => {
       setDriverLocation(loc);
@@ -138,16 +137,18 @@ function Home() {
     socket.on('driver-arrived', (ride) => {
       setCurrentRide((prev) => ({ ...prev, ...ride }));
       setRidePhase(RidePhase.ARRIVED);
-      toast.success('Your captain has arrived at pickup!');
+      setSheetCollapsed(false);
+      toast.success('Your driver has arrived!');
     });
     socket.on('ride-started', (ride) => {
       setCurrentRide((prev) => ({ ...prev, ...ride }));
       setRidePhase(RidePhase.ONGOING);
-      toast.success('Journey started!');
+      toast.success('Your ride has started!');
     });
     socket.on('ride-completed', (ride) => {
       setCurrentRide((prev) => ({ ...prev, ...ride }));
       setRidePhase(RidePhase.COMPLETED);
+      setSheetCollapsed(false);
       toast.success('You have arrived at your destination.');
     });
     socket.on('ride-cancelled', () => {
@@ -168,48 +169,44 @@ function Home() {
     };
   }, []);
 
-  const handleDetectCurrentLocation = useCallback(
-    (fillPickup = false) => {
-      if (!navigator.geolocation) {
-        toast.error('Geolocation is not supported in this browser.');
-        return;
-      }
+  const handleDetectCurrentLocation = useCallback((fillPickup = false) => {
+    if (!navigator.geolocation) {
+      toast.error('Geolocation is not supported in this browser.');
+      return;
+    }
 
-      setLocating(true);
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          const { latitude, longitude } = position.coords;
-          setUserLocation({ latitude, longitude });
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        setUserLocation({ latitude, longitude });
 
-          if (fillPickup) {
-            try {
-              const res = await fetch(
-                `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
-              );
-              const json = await res.json();
-              const label =
-                json?.display_name || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-              setPickup(label);
-              setPanelOpen(false);
-              toast.success('Current pickup location detected');
-            } catch {
-              setPickup(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
-              setPanelOpen(false);
-            }
+        if (fillPickup) {
+          try {
+            const res = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+            );
+            const json = await res.json();
+            const label =
+              json?.display_name || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+            setPickup(label);
+            setPanelOpen(false);
+            toast.success('Current pickup location detected');
+          } catch {
+            setPickup(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+            setPanelOpen(false);
           }
-          setLocating(false);
-        },
-        () => {
-          toast.error('Location permission denied. Enter pickup manually.');
-          setLocating(false);
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
-    },
-    []
-  );
+        }
+        setLocating(false);
+      },
+      () => {
+        toast.error('Location permission denied. Enter pickup manually.');
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }, []);
 
-  // Obtain initial GPS position gently on mount for map centering
   useEffect(() => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
@@ -246,7 +243,7 @@ function Home() {
       try {
         setPaymentState('verifying');
         await createRideOnBackend({ paymentMethod: 'cash' });
-        toast.success('Ride requested! Searching for nearby captains.');
+        toast.success('Ride requested! Searching for nearby drivers.');
       } catch (error) {
         setPaymentState('failed');
         const msg = error.response?.data?.message || 'Failed to create ride';
@@ -274,7 +271,7 @@ function Home() {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: order.amount,
         currency: order.currency,
-        name: 'SPACEWALK',
+        name: 'Space Walk',
         description: `${selectedVehicle.type} Ride Payment`,
         order_id: order.id,
         handler: async function (response) {
@@ -292,7 +289,7 @@ function Home() {
               razorpayOrderId: response.razorpay_order_id,
               razorpayPaymentId: response.razorpay_payment_id,
             });
-            toast.success('Payment verified and ride dispatched!');
+            toast.success('Payment verified and ride requested!');
           } catch (error) {
             setPaymentState('failed');
             const msg = error.response?.data?.message || 'Payment verification failed';
@@ -435,23 +432,67 @@ function Home() {
   const activeDuration = currentRide?.duration ?? fareData?.duration;
   const activeStatusLabel =
     ridePhase === RidePhase.WAITING
-      ? 'Dispatching'
+      ? 'Finding driver'
       : ridePhase === RidePhase.ACCEPTED
-      ? 'Captain En Route'
+      ? 'Driver en route'
       : ridePhase === RidePhase.ARRIVED
-      ? 'At Pickup'
+      ? 'Driver arrived'
       : ridePhase === RidePhase.ONGOING
-      ? 'En Route'
+      ? 'On trip'
       : ridePhase === RidePhase.SEARCHING
-      ? 'Route Ready'
+      ? 'Route ready'
       : null;
 
+  const sheetTitle =
+    ridePhase === RidePhase.IDLE
+      ? 'Request a ride'
+      : ridePhase === RidePhase.SEARCHING
+      ? 'Choose a ride'
+      : ridePhase === RidePhase.CONFIRMING
+      ? 'Confirm your ride'
+      : ridePhase === RidePhase.WAITING
+      ? 'Finding a driver'
+      : ridePhase === RidePhase.COMPLETED
+      ? 'Trip completed'
+      : 'Live trip';
+
   return (
-    <div className="h-screen w-screen relative overflow-hidden bg-[#080808] text-white">
-      <Navbar />
+    <div className="h-dvh-screen w-screen relative overflow-hidden bg-[#080808] text-white">
+      {/* Desktop Navbar; on Mobile we use a super-clean floating overlay header so the map gets maximum room */}
+      <div className="hidden lg:block">
+        <Navbar />
+      </div>
+
+      {/* Mobile Floating Top Bar */}
+      <div className="lg:hidden fixed top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
+        <Link
+          to="/"
+          className="pointer-events-auto h-10 px-3 rounded-full bg-[#111111]/90 backdrop-blur-md border border-white/15 flex items-center gap-2 shadow-xl"
+        >
+          <BrandLogo size="sm" />
+        </Link>
+
+        <div className="pointer-events-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleOpenHistory}
+            className="h-10 px-3.5 rounded-full bg-[#111111]/90 backdrop-blur-md border border-white/15 text-xs font-medium text-white inline-flex items-center gap-1.5 shadow-xl"
+          >
+            <History className="w-3.5 h-3.5 text-[#FFD400]" />
+            Rides
+          </button>
+          <Link
+            to="/dashboard"
+            aria-label="Rider dashboard"
+            className="w-10 h-10 rounded-full bg-[#111111]/90 backdrop-blur-md border border-white/15 flex items-center justify-center text-white shadow-xl"
+          >
+            <LayoutDashboard className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
 
       {/* Full-Screen Dark Interactive Map */}
-      <div className="absolute inset-0 pt-16">
+      <div className="absolute inset-0 lg:pt-16">
         <LiveMap
           pickup={currentRide?.pickupCoordinates || fareData?.pickupCoordinates}
           destination={currentRide?.dropoffCoordinates || fareData?.dropoffCoordinates}
@@ -466,96 +507,95 @@ function Home() {
         />
       </div>
 
-      {/* Responsive Command Dock: Left Side Panel on Desktop, Bottom Sheet on Mobile */}
+      {/* Responsive Booking Dock: Left Side Panel on Desktop, Uber-style Bottom Sheet on Mobile */}
       <div
-        className={`fixed z-30 left-0 right-0 bottom-0 lg:left-5 lg:top-20 lg:bottom-5 lg:right-auto lg:w-[408px] flex flex-col transition-all duration-300 ${
-          sheetCollapsed ? 'h-16 lg:h-auto' : 'max-h-[80vh] lg:max-h-full'
+        className={`fixed z-30 left-0 right-0 bottom-0 lg:left-5 lg:top-20 lg:bottom-5 lg:right-auto lg:w-[400px] flex flex-col transition-all duration-300 ${
+          sheetCollapsed
+            ? 'h-auto'
+            : panelOpen && ridePhase === RidePhase.IDLE
+            ? 'max-h-[84dvh] lg:max-h-full'
+            : 'max-h-[72dvh] lg:max-h-full'
         }`}
       >
-        <div className="neo-glass rounded-t-2xl lg:rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden h-full lg:h-auto lg:max-h-full border border-[#252525]">
-          {/* Mobile Collapse Handle + Quick Header */}
-          <div className="px-5 py-3.5 border-b border-[#252525] flex items-center justify-between bg-[#080808]/60 shrink-0">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-[#FFD400]" />
-              <span className="text-[11px] font-display font-bold uppercase tracking-[0.2em] text-white">
-                {ridePhase === RidePhase.IDLE
-                  ? 'Command Dispatch'
-                  : ridePhase === RidePhase.SEARCHING
-                  ? 'Select Fleet'
-                  : ridePhase === RidePhase.CONFIRMING
-                  ? 'Confirm & Pay'
-                  : 'Live Telemetry'}
+        <div className="bg-[#111111]/95 backdrop-blur-xl rounded-t-3xl lg:rounded-2xl shadow-[0_-12px_40px_rgba(0,0,0,0.85)] lg:shadow-[0_24px_60px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden h-full lg:h-auto lg:max-h-full border-t lg:border border-white/10">
+          {/* Mobile Drag Handle + Sheet Header */}
+          <div
+            onClick={() => {
+              if (window.innerWidth < 1024) setSheetCollapsed((c) => !c);
+            }}
+            className="px-5 pt-2.5 pb-3 border-b border-white/[0.08] flex flex-col gap-2 cursor-pointer lg:cursor-default shrink-0"
+          >
+            <div className="w-10 h-1 rounded-full bg-white/25 mx-auto lg:hidden" />
+            <div className="flex items-center justify-between">
+              <span className="font-display font-semibold text-sm text-white">
+                {sheetTitle}
               </span>
-            </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleOpenHistory}
-                title="Recent Rides"
-                className="px-2.5 py-1 rounded-lg bg-[#171717] border border-[#252525] hover:border-[#FFD400]/50 text-[11px] font-medium text-[#929292] hover:text-white inline-flex items-center gap-1.5 transition"
-              >
-                <History className="w-3.5 h-3.5 text-[#FFD400]" />
-                Rides
-              </button>
-              <Link
-                to="/dashboard"
-                title="Rider Dashboard"
-                className="p-1.5 rounded-lg bg-[#171717] border border-[#252525] hover:border-[#FFD400]/50 text-[#929292] hover:text-white transition"
-              >
-                <LayoutDashboard className="w-3.5 h-3.5" />
-              </Link>
-              <button
-                type="button"
-                onClick={() => setSheetCollapsed((c) => !c)}
-                className="lg:hidden p-1.5 rounded-lg bg-[#171717] border border-[#252525] text-[#929292]"
-                aria-label="Toggle booking sheet"
-              >
-                {sheetCollapsed ? (
-                  <ChevronUp className="w-4 h-4" />
-                ) : (
-                  <ChevronDown className="w-4 h-4" />
-                )}
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleOpenHistory();
+                  }}
+                  className="hidden lg:inline-flex px-2.5 py-1 rounded-lg bg-[#181818] border border-white/10 hover:border-white/25 text-xs font-medium text-[#b5b5b5] hover:text-white items-center gap-1.5 transition"
+                >
+                  <History className="w-3.5 h-3.5 text-[#FFD400]" />
+                  Rides
+                </button>
+                <Link
+                  to="/dashboard"
+                  onClick={(e) => e.stopPropagation()}
+                  title="My trips & account"
+                  className="hidden lg:inline-flex p-1.5 rounded-lg bg-[#181818] border border-white/10 hover:border-white/25 text-[#b5b5b5] hover:text-white transition"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSheetCollapsed((c) => !c);
+                  }}
+                  className="lg:hidden p-1 rounded-lg text-[#929292]"
+                  aria-label="Toggle booking sheet"
+                >
+                  {sheetCollapsed ? (
+                    <ChevronUp className="w-5 h-5" />
+                  ) : (
+                    <ChevronDown className="w-5 h-5" />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Scrollable Body */}
+          {/* Sheet Content */}
           {!sheetCollapsed && (
-            <div className="p-5 overflow-y-auto flex-1">
-              {/* PHASE: IDLE (Pickup & Destination) */}
+            <div className="p-4 sm:p-5 pb-safe overflow-y-auto flex-1">
+              {/* IDLE */}
               {ridePhase === RidePhase.IDLE && (
-                <div className="space-y-4">
-                  <div>
-                    <h1 className="font-display text-2xl font-bold text-white">
-                      Where to, <span className="text-[#FFD400] capitalize">{user?.fullname?.firstname || 'Rider'}</span>?
-                    </h1>
-                    <p className="text-xs text-[#929292] mt-1">
-                      Set pickup and dropoff to compute live route &amp; instant fares.
-                    </p>
-                  </div>
-
-                  {/* Connected Inputs */}
-                  <div className="relative space-y-3">
+                <div className="space-y-3.5">
+                  <div className="space-y-2.5">
                     <div className="relative">
                       <span className="absolute left-3.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#FFD400]" />
                       <input
                         type="text"
-                        placeholder="Enter pickup location"
+                        placeholder="Pickup location"
                         value={pickup}
                         onChange={(e) => setPickup(e.target.value)}
                         onFocus={() => {
                           setPanelOpen(true);
                           setActiveInput('pickup');
                         }}
-                        className="w-full bg-[#171717] border border-[#252525] focus:border-[#FFD400] rounded-xl pl-9 pr-11 py-3.5 text-sm text-white placeholder-[#6d6d6d] outline-none transition"
+                        className="w-full h-12 bg-[#1a1a1a] border border-white/10 focus:border-[#FFD400] rounded-xl pl-9 pr-12 text-sm text-white placeholder-[#7a7a7a] outline-none transition"
                       />
                       <button
                         type="button"
                         onClick={() => handleDetectCurrentLocation(true)}
                         disabled={locating}
                         title="Use current GPS location"
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg bg-[#111111] border border-[#252525] text-[#FFD400] hover:bg-[#FFD400] hover:text-[#080808] transition disabled:opacity-50"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg bg-[#111111] border border-white/10 text-[#FFD400] hover:bg-[#FFD400] hover:text-[#080808] flex items-center justify-center transition disabled:opacity-50"
                       >
                         {locating ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -569,14 +609,14 @@ function Home() {
                       <span className="absolute left-3.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-sm bg-white" />
                       <input
                         type="text"
-                        placeholder="Enter destination"
+                        placeholder="Where to?"
                         value={destination}
                         onChange={(e) => setDestination(e.target.value)}
                         onFocus={() => {
                           setPanelOpen(true);
                           setActiveInput('destination');
                         }}
-                        className="w-full bg-[#171717] border border-[#252525] focus:border-[#FFD400] rounded-xl pl-9 pr-4 py-3.5 text-sm text-white placeholder-[#6d6d6d] outline-none transition"
+                        className="w-full h-12 bg-[#1a1a1a] border border-white/10 focus:border-[#FFD400] rounded-xl pl-9 pr-4 text-sm text-white placeholder-[#7a7a7a] outline-none transition"
                       />
                     </div>
                   </div>
@@ -594,24 +634,24 @@ function Home() {
                     type="button"
                     onClick={handleFindRide}
                     disabled={loading}
-                    className="neo-btn-yellow w-full py-3.5 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-[0.16em] flex items-center justify-center gap-2 disabled:opacity-60"
+                    className="bg-[#FFD400] hover:bg-[#ffe03d] active:scale-[0.99] text-[#080808] w-full h-12 rounded-xl font-display font-bold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
                   >
                     {loading ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        Calculating Route...
+                        Calculating route...
                       </>
                     ) : (
                       <>
                         <Search className="w-4 h-4" />
-                        Find Available Rides
+                        See prices
                       </>
                     )}
                   </button>
                 </div>
               )}
 
-              {/* PHASE: SEARCHING (Vehicle Selection) */}
+              {/* SEARCHING */}
               {ridePhase === RidePhase.SEARCHING && fareData && (
                 <div>
                   <button
@@ -620,10 +660,10 @@ function Home() {
                       setRidePhase(RidePhase.IDLE);
                       setFareData(null);
                     }}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#171717] border border-[#252525] text-xs font-medium text-[#929292] hover:text-white transition"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#929292] hover:text-white transition mb-1"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
-                    Edit Locations
+                    Change locations
                   </button>
                   <VehiclePanel
                     fareData={fareData}
@@ -633,7 +673,7 @@ function Home() {
                 </div>
               )}
 
-              {/* PHASE: CONFIRMING & PAYMENT */}
+              {/* CONFIRMING */}
               {ridePhase === RidePhase.CONFIRMING && selectedVehicle && (
                 <ConfrimRidePanel
                   vehicle={selectedVehicle}
@@ -651,12 +691,12 @@ function Home() {
                 />
               )}
 
-              {/* PHASE: WAITING */}
+              {/* WAITING */}
               {ridePhase === RidePhase.WAITING && (
                 <WaitingForDriverPanel ride={currentRide} onCancel={handleCancelRide} />
               )}
 
-              {/* PHASE: ACCEPTED / ARRIVED / ONGOING */}
+              {/* ACCEPTED / ARRIVED / ONGOING */}
               {(ridePhase === RidePhase.ACCEPTED ||
                 ridePhase === RidePhase.ARRIVED ||
                 ridePhase === RidePhase.ONGOING) &&
@@ -668,25 +708,22 @@ function Home() {
                   />
                 )}
 
-              {/* PHASE: COMPLETED */}
+              {/* COMPLETED */}
               {ridePhase === RidePhase.COMPLETED && (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.96 }}
+                  initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="text-center py-4 flex flex-col items-center"
+                  className="text-center py-3 flex flex-col items-center"
                 >
-                  <div className="w-16 h-16 rounded-2xl bg-[#FFD400]/15 border border-[#FFD400] flex items-center justify-center neo-glow-yellow mb-4">
-                    <CheckCircle2 className="w-8 h-8 text-[#FFD400]" />
+                  <div className="w-14 h-14 rounded-2xl bg-[#FFD400]/15 border border-[#FFD400]/60 flex items-center justify-center mb-3">
+                    <CheckCircle2 className="w-7 h-7 text-[#FFD400]" />
                   </div>
-                  <span className="text-[10px] font-display uppercase tracking-[0.22em] text-[#FFD400]">
-                    Arrival Confirmed
-                  </span>
-                  <h3 className="font-display text-2xl font-bold text-white mt-1">
-                    Journey Completed
+                  <h3 className="font-display text-2xl font-bold text-white">
+                    You&apos;ve arrived
                   </h3>
                   {currentRide && (
-                    <div className="w-full mt-4 p-4 rounded-xl bg-[#111111] border border-[#252525] space-y-2 text-xs">
-                      <div className="flex justify-between">
+                    <div className="w-full mt-4 p-4 rounded-xl bg-[#080808] border border-white/10 space-y-2 text-xs">
+                      <div className="flex justify-between items-center">
                         <span className="text-[#929292]">Total Fare</span>
                         <span className="font-display text-lg font-bold text-[#FFD400]">
                           ₹{currentRide.fare}
@@ -704,21 +741,20 @@ function Home() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-3 w-full mt-5">
+                  <div className="grid grid-cols-2 gap-3 w-full mt-4">
                     <button
                       type="button"
                       onClick={() => navigate('/dashboard')}
-                      className="py-3 rounded-xl bg-[#171717] border border-[#252525] hover:border-[#FFD400]/50 text-xs font-display font-semibold uppercase tracking-wider text-white transition"
+                      className="h-12 rounded-xl bg-[#1a1a1a] border border-white/10 text-xs font-semibold text-white transition"
                     >
-                      Dashboard
+                      My trips
                     </button>
                     <button
                       type="button"
                       onClick={resetToIdle}
-                      className="neo-btn-yellow py-3 rounded-xl text-xs font-display font-bold uppercase tracking-wider flex items-center justify-center gap-1.5"
+                      className="bg-[#FFD400] text-[#080808] h-12 rounded-xl text-xs font-bold"
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      Book Again
+                      Book again
                     </button>
                   </div>
                 </motion.div>
@@ -728,7 +764,7 @@ function Home() {
         </div>
       </div>
 
-      {/* Quick Ride History Drawer Modal */}
+      {/* Quick Ride History Modal */}
       <AnimatePresence>
         {historyOpen && (
           <motion.div
@@ -741,26 +777,21 @@ function Home() {
               initial={{ y: 30, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 30, opacity: 0 }}
-              className="w-full max-w-lg max-h-[82vh] bg-[#111111] border border-[#252525] rounded-t-2xl sm:rounded-2xl p-6 flex flex-col"
+              className="w-full max-w-lg max-h-[82dvh] bg-[#111111] border border-white/10 rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 flex flex-col pb-safe"
             >
-              <div className="flex justify-between items-center pb-4 border-b border-[#252525]">
-                <div>
-                  <span className="text-[10px] font-display uppercase tracking-[0.2em] text-[#FFD400]">
-                    Trip Log
-                  </span>
-                  <h3 className="font-display text-xl font-bold text-white">Your Recent Rides</h3>
-                </div>
+              <div className="flex justify-between items-center pb-4 border-b border-white/10">
+                <h3 className="font-display text-xl font-bold text-white">Recent Rides</h3>
                 <div className="flex items-center gap-2">
                   <Link
                     to="/dashboard"
-                    className="px-3 py-1.5 rounded-lg bg-[#171717] border border-[#252525] text-xs font-medium text-[#FFD400] hover:border-[#FFD400]/60 transition"
+                    className="px-3 py-1.5 rounded-lg bg-[#1a1a1a] border border-white/10 text-xs font-medium text-[#FFD400]"
                   >
-                    Full Dashboard
+                    All trips
                   </Link>
                   <button
                     type="button"
                     onClick={() => setHistoryOpen(false)}
-                    className="px-3 py-1.5 rounded-lg bg-[#171717] border border-[#252525] text-xs font-medium text-[#929292] hover:text-white transition"
+                    className="px-3 py-1.5 rounded-lg bg-[#1a1a1a] border border-white/10 text-xs font-medium text-[#929292] hover:text-white"
                   >
                     Close
                   </button>
@@ -774,7 +805,7 @@ function Home() {
                   historyData.rides.map((r) => (
                     <div
                       key={r._id}
-                      className="p-4 rounded-xl bg-[#080808] border border-[#252525] text-xs space-y-1.5"
+                      className="p-4 rounded-xl bg-[#080808] border border-white/10 text-xs space-y-1.5"
                     >
                       <div className="flex justify-between items-center font-display font-bold">
                         <span className="capitalize text-white">

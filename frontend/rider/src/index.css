@@ -59,6 +59,16 @@
   filter: invert(100%) hue-rotate(180deg) brightness(94%) contrast(94%) grayscale(68%);
 }
 
+/* Mobile dynamic viewport & safe area helpers */
+.h-dvh-screen {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.pb-safe {
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+
 .leaflet-control-attribution {
   background: rgba(8, 8, 8, 0.72) !important;
   color: #6f6f6f !important;

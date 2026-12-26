@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, LayoutDashboard, Navigation, LogOut, ArrowUpRight, User } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
 import socket from '../services/socket';
@@ -27,161 +27,170 @@ function Navbar({ transparent = false }) {
   };
 
   const navLinkClass = (path) =>
-    `text-xs font-medium uppercase tracking-[0.16em] transition-colors ${
-      location.pathname === path ? 'text-[#FFD400]' : 'text-[#929292] hover:text-white'
+    `text-sm font-medium transition-colors ${
+      location.pathname === path ? 'text-white' : 'text-[#929292] hover:text-white'
     }`;
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-200 ${
         transparent
-          ? 'bg-[#080808]/75 backdrop-blur-xl border-b border-[#252525]/70'
-          : 'bg-[#080808]/90 backdrop-blur-xl border-b border-[#252525]'
+          ? 'bg-[#080808]/80 backdrop-blur-md border-b border-white/[0.07]'
+          : 'bg-[#080808]/95 backdrop-blur-md border-b border-[#252525]'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <Link to="/" className="shrink-0 focus:outline-none">
-          <BrandLogo size="sm" />
-        </Link>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-10">
+          <Link to="/" className="shrink-0 focus:outline-none">
+            <BrandLogo size="sm" />
+          </Link>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-8">
-          <Link to="/" className={navLinkClass('/')}>
-            Home
-          </Link>
-          <a href="/#services" className="text-xs font-medium uppercase tracking-[0.16em] text-[#929292] hover:text-white transition-colors">
-            Fleet
-          </a>
-          <Link to="/book" className={navLinkClass('/book')}>
-            Book Ride
-          </Link>
-          {user && (
-            <Link to="/dashboard" className={navLinkClass('/dashboard')}>
-              Dashboard
+          {/* Clean Grounded Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-7">
+            <Link to="/book" className={navLinkClass('/book')}>
+              Ride
             </Link>
-          )}
-        </nav>
+            <a
+              href="/#services"
+              className="text-sm font-medium text-[#929292] hover:text-white transition-colors"
+            >
+              Fleet
+            </a>
+            {user && (
+              <Link to="/dashboard" className={navLinkClass('/dashboard')}>
+                My trips
+              </Link>
+            )}
+          </nav>
+        </div>
 
-        {/* Desktop Actions */}
-        <div className="hidden md:flex items-center gap-3">
+        {/* Desktop Right Actions */}
+        <div className="hidden md:flex items-center gap-5">
           {user ? (
             <>
               <Link
                 to="/dashboard"
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#111111] border border-[#252525] hover:border-[#FFD400]/50 transition"
+                className="inline-flex items-center gap-2 text-sm font-medium text-white/90 hover:text-white transition"
               >
-                <span className="w-6 h-6 rounded-md bg-[#FFD400]/15 text-[#FFD400] flex items-center justify-center text-xs font-bold uppercase">
-                  {user.fullname?.firstname?.[0] || <User className="w-3.5 h-3.5" />}
+                <span className="w-7 h-7 rounded-full bg-[#1a1a1a] border border-white/15 flex items-center justify-center text-xs font-semibold text-[#FFD400] uppercase">
+                  {user.fullname?.firstname?.[0] || 'U'}
                 </span>
-                <span className="text-xs font-medium text-white capitalize">
-                  {user.fullname?.firstname || 'Rider'}
-                </span>
-              </Link>
-              <Link
-                to="/book"
-                className="neo-btn-yellow px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-[0.12em] inline-flex items-center gap-1.5"
-              >
-                <Navigation className="w-3.5 h-3.5" />
-                Live Map
+                <span className="capitalize">{user.fullname?.firstname || 'Account'}</span>
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
-                title="Sign out"
-                className="p-2 rounded-lg bg-[#111111] border border-[#252525] text-[#929292] hover:text-white hover:border-red-500/50 transition"
+                className="text-sm font-medium text-[#929292] hover:text-white transition"
               >
-                <LogOut className="w-4 h-4" />
+                Log out
               </button>
+              <Link
+                to="/book"
+                className="bg-[#FFD400] hover:bg-[#ffe03d] text-[#080808] px-4 py-2 rounded-full text-sm font-semibold transition"
+              >
+                Book a ride
+              </Link>
             </>
           ) : (
             <>
               <Link
                 to="/login"
-                className="px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#929292] hover:text-white transition"
+                className="text-sm font-medium text-white/85 hover:text-white transition"
               >
-                Sign In
+                Log in
               </Link>
               <Link
                 to="/register"
-                className="neo-btn-yellow px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-[0.12em] inline-flex items-center gap-1.5"
+                className="bg-[#FFD400] hover:bg-[#ffe03d] text-[#080808] px-4 py-2 rounded-full text-sm font-semibold transition"
               >
-                Get Started
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                Sign up
               </Link>
             </>
           )}
         </div>
 
-        {/* Mobile Menu Toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label="Toggle navigation menu"
-          className="md:hidden p-2 rounded-lg bg-[#111111] border border-[#252525] text-white"
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        {/* Mobile Right Actions */}
+        <div className="flex md:hidden items-center gap-2.5">
+          <Link
+            to={user ? '/book' : '/login'}
+            className="bg-[#FFD400] text-[#080808] px-3.5 py-1.5 rounded-full text-xs font-semibold"
+          >
+            {user ? 'Book ride' : 'Log in'}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle menu"
+            className="p-2 rounded-full text-white hover:bg-white/10 transition"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Clean Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden border-t border-[#252525] bg-[#080808]/95 backdrop-blur-xl overflow-hidden"
+            className="md:hidden border-t border-white/10 bg-[#080808] overflow-hidden"
           >
-            <div className="px-4 py-4 flex flex-col gap-2">
+            <div className="px-4 py-4 flex flex-col gap-1">
               <Link
                 to="/"
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-2.5 rounded-lg text-sm font-medium text-white hover:bg-[#111111]"
+                className="px-3 py-3 rounded-xl text-base font-medium text-white hover:bg-[#111111]"
               >
                 Home
               </Link>
               <Link
                 to="/book"
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-2.5 rounded-lg text-sm font-medium text-white hover:bg-[#111111] flex items-center justify-between"
+                className="px-3 py-3 rounded-xl text-base font-medium text-white hover:bg-[#111111]"
               >
-                <span>Book a Ride</span>
-                <Navigation className="w-4 h-4 text-[#FFD400]" />
+                Book a ride
               </Link>
+              <a
+                href="/#services"
+                onClick={() => setMobileOpen(false)}
+                className="px-3 py-3 rounded-xl text-base font-medium text-[#929292] hover:text-white hover:bg-[#111111]"
+              >
+                Fleet &amp; services
+              </a>
               {user ? (
                 <>
                   <Link
                     to="/dashboard"
                     onClick={() => setMobileOpen(false)}
-                    className="px-3 py-2.5 rounded-lg text-sm font-medium text-white hover:bg-[#111111] flex items-center justify-between"
+                    className="px-3 py-3 rounded-xl text-base font-medium text-white hover:bg-[#111111]"
                   >
-                    <span>Rider Dashboard</span>
-                    <LayoutDashboard className="w-4 h-4 text-[#FFD400]" />
+                    My trips &amp; account
                   </Link>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="mt-2 px-3 py-2.5 rounded-lg text-sm font-medium text-red-400 bg-red-500/10 border border-red-500/20 text-left flex items-center justify-between"
+                    className="mt-2 px-3 py-3 rounded-xl text-base font-medium text-red-400 hover:bg-red-500/10 text-left"
                   >
-                    <span>Sign Out</span>
-                    <LogOut className="w-4 h-4" />
+                    Log out
                   </button>
                 </>
               ) : (
-                <div className="grid grid-cols-2 gap-2 pt-2">
+                <div className="grid grid-cols-2 gap-2.5 pt-3 mt-2 border-t border-white/10">
                   <Link
                     to="/login"
                     onClick={() => setMobileOpen(false)}
-                    className="px-4 py-2.5 rounded-lg border border-[#252525] bg-[#111111] text-center text-xs font-semibold uppercase tracking-wider text-white"
+                    className="py-3 rounded-xl bg-[#111111] border border-[#252525] text-center text-sm font-semibold text-white"
                   >
-                    Sign In
+                    Log in
                   </Link>
                   <Link
                     to="/register"
                     onClick={() => setMobileOpen(false)}
-                    className="neo-btn-yellow px-4 py-2.5 rounded-lg text-center text-xs font-display font-bold uppercase tracking-wider"
+                    className="py-3 rounded-xl bg-[#FFD400] text-center text-sm font-semibold text-[#080808]"
                   >
-                    Register
+                    Sign up
                   </Link>
                 </div>
               )}

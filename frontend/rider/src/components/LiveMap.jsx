@@ -62,7 +62,7 @@ function MapController({ positions, userLocation, recenterTrigger }) {
 
   useEffect(() => {
     if (positions.length > 1) {
-      map.fitBounds(positions, { padding: [70, 70], maxZoom: 15, animate: true });
+      map.fitBounds(positions, { padding: [60, 60], maxZoom: 15, animate: true });
     } else if (positions.length === 1) {
       map.flyTo(positions[0], 14, { duration: 0.9 });
     }
@@ -81,13 +81,13 @@ function MapControlsOverlay({ onLocate, locating }) {
   const map = useMap();
 
   return (
-    <div className="absolute right-4 top-20 sm:top-24 z-[450] flex flex-col gap-2">
-      <div className="neo-glass rounded-xl overflow-hidden flex flex-col shadow-2xl">
+    <div className="absolute right-3 sm:right-4 top-16 lg:top-24 z-[450] flex flex-col gap-2">
+      <div className="bg-[#111111]/90 backdrop-blur-md border border-white/15 rounded-xl overflow-hidden flex flex-col shadow-xl">
         <button
           type="button"
           onClick={() => map.zoomIn()}
           aria-label="Zoom in"
-          className="w-10 h-10 flex items-center justify-center text-white hover:text-[#FFD400] hover:bg-[#171717] transition border-b border-[#252525]"
+          className="w-10 h-10 flex items-center justify-center text-white hover:text-[#FFD400] hover:bg-white/5 transition border-b border-white/10"
         >
           <Plus className="w-4 h-4" />
         </button>
@@ -95,7 +95,7 @@ function MapControlsOverlay({ onLocate, locating }) {
           type="button"
           onClick={() => map.zoomOut()}
           aria-label="Zoom out"
-          className="w-10 h-10 flex items-center justify-center text-white hover:text-[#FFD400] hover:bg-[#171717] transition"
+          className="w-10 h-10 flex items-center justify-center text-white hover:text-[#FFD400] hover:bg-white/5 transition"
         >
           <Minus className="w-4 h-4" />
         </button>
@@ -108,7 +108,7 @@ function MapControlsOverlay({ onLocate, locating }) {
           disabled={locating}
           title="Center on current location"
           aria-label="Center on current location"
-          className="neo-glass w-10 h-10 rounded-xl flex items-center justify-center text-[#FFD400] hover:bg-[#FFD400] hover:text-[#080808] transition shadow-2xl disabled:opacity-60"
+          className="bg-[#111111]/90 backdrop-blur-md border border-white/15 w-10 h-10 rounded-xl flex items-center justify-center text-[#FFD400] hover:bg-[#FFD400] hover:text-[#080808] transition shadow-xl disabled:opacity-60"
         >
           <Crosshair className={`w-4 h-4 ${locating ? 'animate-spin' : ''}`} />
         </button>
@@ -190,29 +190,24 @@ function LiveMap({
 
   return (
     <div className="h-full w-full relative bg-[#080808]">
-      {/* Telemetry HUD */}
-      {(etaMinutes || distanceKm || statusLabel) && (
-        <div className="absolute top-20 sm:top-24 left-4 lg:left-[440px] z-[450] pointer-events-none">
-          <div className="neo-glass rounded-xl px-3.5 py-2 flex items-center gap-4 shadow-2xl border border-[#252525]">
+      {/* Route / ETA HUD positioned cleanly so it never overlaps mobile controls */}
+      {(etaMinutes != null || distanceKm != null || statusLabel) && (
+        <div className="absolute top-16 left-3 lg:top-24 lg:left-[430px] z-[450] pointer-events-none max-w-[calc(100vw-5.5rem)]">
+          <div className="bg-[#111111]/90 backdrop-blur-md rounded-full px-3.5 py-1.5 flex items-center gap-3 shadow-xl border border-white/15 text-xs">
             {statusLabel && (
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#FFD400] animate-pulse" />
-                <span className="text-[11px] font-display font-semibold uppercase tracking-[0.14em] text-white">
-                  {statusLabel}
-                </span>
-              </div>
+              <span className="font-medium text-white truncate">{statusLabel}</span>
             )}
             {distanceKm != null && (
-              <div className="flex items-center gap-1.5 text-xs text-[#929292]">
+              <span className="inline-flex items-center gap-1 text-[#b5b5b5] shrink-0">
                 <Route className="w-3.5 h-3.5 text-[#FFD400]" />
-                <span className="font-semibold text-white">{Number(distanceKm).toFixed(1)}</span> km
-              </div>
+                <span className="font-semibold text-white">{Number(distanceKm).toFixed(1)} km</span>
+              </span>
             )}
             {etaMinutes != null && (
-              <div className="flex items-center gap-1.5 text-xs text-[#929292]">
+              <span className="inline-flex items-center gap-1 text-[#b5b5b5] shrink-0">
                 <Clock className="w-3.5 h-3.5 text-[#FFD400]" />
-                <span className="font-semibold text-white">{Math.ceil(Number(etaMinutes))}</span> min
-              </div>
+                <span className="font-semibold text-white">{Math.ceil(Number(etaMinutes))} min</span>
+              </span>
             )}
           </div>
         </div>
@@ -260,18 +255,8 @@ function LiveMap({
 
         {decodedRoute.length > 0 && (
           <>
-            <Polyline
-              positions={decodedRoute}
-              color="#FFD400"
-              weight={10}
-              opacity={0.2}
-            />
-            <Polyline
-              positions={decodedRoute}
-              color="#FFD400"
-              weight={4}
-              opacity={0.95}
-            />
+            <Polyline positions={decodedRoute} color="#FFD400" weight={10} opacity={0.22} />
+            <Polyline positions={decodedRoute} color="#FFD400" weight={4} opacity={0.95} />
           </>
         )}
       </MapContainer>

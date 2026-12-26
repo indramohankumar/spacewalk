@@ -3,18 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import {
-  ArrowRight,
-  Compass,
-  ShieldCheck,
-  Zap,
-  Navigation,
-  Users,
-  Clock,
-  Radio,
-  CreditCard,
-  ChevronRight,
-} from 'lucide-react';
+import { ArrowRight, ChevronRight, Clock, Users, ShieldCheck, MapPin, CreditCard, Navigation } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import { BrandLogo, HeroSupercar, VehicleIllustration } from '../components/AutomotiveArt';
 import { AuthContext } from '../context/AuthContext';
@@ -26,53 +15,50 @@ const FLEET_CLASSES = [
   {
     type: 'UberGo',
     name: 'Economy',
-    tagline: 'Agile Urban Mobility',
-    description: 'Compact, crisp, and hyper-efficient city dispatch for effortless daily commutes.',
-    capacity: '4 Passengers',
-    eta: '~2 min dispatch',
-    multiplier: '1.0x Base Fare',
+    subtitle: 'Everyday city rides',
+    description: 'Compact, fuel-efficient hatchbacks for quick daily commutes across the city.',
+    capacity: 'Up to 4',
+    eta: '2 min away',
   },
   {
     type: 'Sedan',
     name: 'Premium',
-    tagline: 'Executive Night Cruiser',
-    description: 'Quiet cabin insulation, refined suspension, and top-rated captains for city & airport runs.',
-    capacity: '4 Passengers',
-    eta: '~3 min dispatch',
-    multiplier: '1.3x Fare Tier',
+    subtitle: 'Executive sedans',
+    description: 'Spacious matte-finish sedans with quiet cabins for business travel and airport runs.',
+    capacity: 'Up to 4',
+    eta: '3 min away',
     featured: true,
   },
   {
     type: 'SUV',
     name: 'SUV',
-    tagline: 'Commanding Flagship',
-    description: 'Extra legroom, generous luggage capacity, and commanding road presence for groups.',
-    capacity: '6 Passengers',
-    eta: '~5 min dispatch',
-    multiplier: '1.8x Fare Tier',
+    subtitle: 'Extra space & luggage',
+    description: 'Full-size SUVs with seating for six and generous room for groups or luggage.',
+    capacity: 'Up to 6',
+    eta: '5 min away',
   },
 ];
 
-const CAPABILITIES = [
+const STANDARDS = [
   {
-    icon: Radio,
-    title: 'Sub-Second Socket Dispatch',
-    detail: 'Bi-directional WebSocket telemetry pairs you with nearby captains and streams live coordinates.',
+    icon: MapPin,
+    title: 'Live driver tracking',
+    detail: 'Watch your assigned car move in real time from pickup confirmation to drop-off.',
   },
   {
-    icon: Compass,
-    title: 'Dynamic OSRM Routing',
-    detail: 'Real road-network polylines compute accurate distance, journey time, and upfront transparent fares.',
+    icon: Navigation,
+    title: 'Upfront route pricing',
+    detail: 'Fares are calculated from live road distance and travel time before you confirm.',
   },
   {
     icon: ShieldCheck,
-    title: 'OTP Boarding Verification',
-    detail: 'Every trip is protected by a unique 4-digit boarding PIN verified before ignition.',
+    title: '4-digit pickup PIN',
+    detail: 'Every ride stays locked until you share your boarding OTP with your driver.',
   },
   {
     icon: CreditCard,
-    title: 'Encrypted Razorpay Checkout',
-    detail: 'HMAC-verified online UPI & card payments alongside instant cash settlement.',
+    title: 'UPI, card, or cash',
+    detail: 'Pay securely online with Razorpay or settle directly with your driver at arrival.',
   },
 ];
 
@@ -82,13 +68,12 @@ function Landing() {
   const [activeRide, setActiveRide] = useState(null);
   const pageRef = useRef(null);
 
-  // Subtle mouse parallax for hero car
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 60, damping: 20 });
-  const smoothY = useSpring(mouseY, { stiffness: 60, damping: 20 });
-  const carX = useTransform(smoothX, [-0.5, 0.5], [-14, 14]);
-  const carY = useTransform(smoothY, [-0.5, 0.5], [-8, 8]);
+  const smoothX = useSpring(mouseX, { stiffness: 55, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 55, damping: 20 });
+  const carX = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
+  const carY = useTransform(smoothY, [-0.5, 0.5], [-6, 6]);
 
   useEffect(() => {
     if (!user?._id) return;
@@ -105,26 +90,26 @@ function Landing() {
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      gsap.from('.hero-stagger', {
-        y: 26,
+      gsap.from('.hero-enter', {
+        y: 20,
         opacity: 0,
-        duration: 0.75,
-        stagger: 0.1,
+        duration: 0.65,
+        stagger: 0.08,
         ease: 'power3.out',
         clearProps: 'transform',
       });
 
-      gsap.utils.toArray('.reveal-card').forEach((card, i) => {
+      gsap.utils.toArray('.fleet-reveal').forEach((card, i) => {
         gsap.from(card, {
-          y: 28,
+          y: 22,
           opacity: 0,
-          duration: 0.65,
-          delay: (i % 3) * 0.08,
+          duration: 0.55,
+          delay: (i % 3) * 0.07,
           ease: 'power3.out',
           clearProps: 'transform',
           scrollTrigger: {
             trigger: card,
-            start: 'top 86%',
+            start: 'top 88%',
             once: true,
           },
         });
@@ -136,10 +121,8 @@ function Landing() {
 
   const handleHeroMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    mouseX.set(nx);
-    mouseY.set(ny);
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
   };
 
   const handleBookClick = (preferredVehicle) => {
@@ -154,60 +137,46 @@ function Landing() {
     <div ref={pageRef} className="min-h-screen bg-[#080808] text-white">
       <Navbar transparent />
 
-      {/* Active Ride Live Banner */}
+      {/* Active Ride Pill */}
       {activeRide && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-xl">
+        <div className="fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-md">
           <Link
             to="/book"
-            className="neo-glass neo-glow-yellow rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 border border-[#FFD400]/50 hover:border-[#FFD400] transition"
+            className="bg-[#111111]/95 backdrop-blur-md rounded-full px-4 py-2 flex items-center justify-between gap-3 border border-[#FFD400]/50 shadow-xl"
           >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FFD400] animate-pulse shrink-0" />
-              <p className="text-xs font-medium text-white truncate">
-                Active ride ({activeRide.status}) • {activeRide.destination}
-              </p>
-            </div>
-            <span className="text-[11px] font-display font-bold uppercase tracking-wider text-[#FFD400] inline-flex items-center gap-1 shrink-0">
-              Track Live <ChevronRight className="w-3.5 h-3.5" />
+            <span className="text-xs font-medium text-white truncate">
+              Ride {activeRide.status} • {activeRide.destination}
+            </span>
+            <span className="text-xs font-semibold text-[#FFD400] inline-flex items-center gap-0.5 shrink-0">
+              Track <ChevronRight className="w-3.5 h-3.5" />
             </span>
           </Link>
         </div>
       )}
 
-      {/* FULL-SCREEN HERO SECTION */}
+      {/* HERO SECTION */}
       <section
         onMouseMove={handleHeroMouseMove}
-        className="relative min-h-screen pt-20 pb-14 flex items-center overflow-hidden border-b border-[#252525]"
+        className="relative min-h-[100dvh] pt-16 sm:pt-20 pb-12 flex items-center overflow-hidden border-b border-white/[0.08]"
       >
-        {/* Subtle Architectural Grid & Animated Ambient Lighting */}
+        {/* Subtle studio radial glow */}
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.14]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #252525 1px, transparent 1px), linear-gradient(to bottom, #252525 1px, transparent 1px)',
-            backgroundSize: '64px 64px',
-            maskImage: 'radial-gradient(ellipse at 65% 45%, black 15%, transparent 72%)',
-          }}
-        />
-        <motion.div
-          animate={{ opacity: [0.35, 0.55, 0.35], scale: [1, 1.06, 1] }}
-          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-          className="pointer-events-none absolute -right-24 top-1/4 w-[620px] h-[420px] rounded-full blur-[120px]"
-          style={{ background: 'radial-gradient(circle, rgba(255,212,0,0.22) 0%, transparent 70%)' }}
+          className="pointer-events-none absolute right-0 top-1/3 w-[540px] h-[360px] rounded-full blur-[130px] opacity-25"
+          style={{ background: 'radial-gradient(circle, rgba(255,212,0,0.28) 0%, transparent 72%)' }}
         />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
-            {/* Left-side Typography */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="hero-stagger inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#111111] border border-[#252525]">
-                <span className="w-2 h-2 rounded-full bg-[#FFD400]" />
-                <span className="text-[11px] font-display font-semibold uppercase tracking-[0.22em] text-[#929292]">
-                  Neo-Noir Urban Mobility
-                </span>
-              </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
+            {/* Mobile-first: Car image sits cleanly on top on mobile, right side on desktop */}
+            <div className="order-1 lg:order-2 lg:col-span-7">
+              <motion.div style={{ x: carX, y: carY }} className="relative">
+                <HeroSupercar />
+              </motion.div>
+            </div>
 
-              <h1 className="hero-stagger font-display font-bold text-5xl sm:text-6xl xl:text-[4.5rem] leading-[0.98] tracking-[-0.03em] text-white">
+            {/* Left Typography */}
+            <div className="order-2 lg:order-1 lg:col-span-5 space-y-5 sm:space-y-6">
+              <h1 className="hero-enter font-display font-bold text-[2.65rem] sm:text-6xl xl:text-[4.25rem] leading-[0.98] tracking-[-0.03em] text-white">
                 YOUR CITY.
                 <br />
                 YOUR RIDE.
@@ -215,141 +184,81 @@ function Landing() {
                 <span className="text-[#FFD400]">YOUR RULES.</span>
               </h1>
 
-              <p className="hero-stagger text-base sm:text-lg text-[#929292] max-w-lg leading-relaxed">
+              <p className="hero-enter text-sm sm:text-lg text-[#929292] max-w-md leading-relaxed">
                 Move beyond ordinary journeys. Experience smarter, faster, and more reliable urban mobility.
               </p>
 
-              <div className="hero-stagger flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+              <div className="hero-enter flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => handleBookClick()}
-                  className="neo-btn-yellow px-7 py-4 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-[0.16em] inline-flex items-center justify-center gap-2.5"
+                  className="bg-[#FFD400] hover:bg-[#ffe03d] active:scale-[0.99] text-[#080808] px-7 py-4 rounded-xl font-display font-bold text-sm tracking-wide inline-flex items-center justify-center gap-2 transition min-h-[50px]"
                 >
                   BOOK YOUR RIDE
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <a
                   href="#services"
-                  className="px-7 py-4 rounded-xl bg-[#111111] border border-[#252525] hover:border-[#FFD400]/60 text-white font-display font-semibold text-xs sm:text-sm uppercase tracking-[0.16em] inline-flex items-center justify-center gap-2 transition"
+                  className="px-7 py-4 rounded-xl bg-transparent border border-white/20 hover:border-white/50 text-white font-display font-semibold text-sm tracking-wide inline-flex items-center justify-center transition min-h-[50px]"
                 >
                   EXPLORE OUR SERVICES
                 </a>
-              </div>
-
-              {/* Minimal Telemetry Specs Bar */}
-              <div className="hero-stagger grid grid-cols-3 gap-4 pt-6 border-t border-[#252525]/80 max-w-lg">
-                <div>
-                  <p className="font-display text-xl sm:text-2xl font-bold text-white">
-                    &lt; 2<span className="text-[#FFD400]">m</span>
-                  </p>
-                  <p className="text-[11px] uppercase tracking-wider text-[#929292] mt-0.5">
-                    Avg Dispatch
-                  </p>
-                </div>
-                <div>
-                  <p className="font-display text-xl sm:text-2xl font-bold text-white">
-                    Live <span className="text-[#FFD400]">GPS</span>
-                  </p>
-                  <p className="text-[11px] uppercase tracking-wider text-[#929292] mt-0.5">
-                    Socket Telemetry
-                  </p>
-                </div>
-                <div>
-                  <p className="font-display text-xl sm:text-2xl font-bold text-white">
-                    100<span className="text-[#FFD400]">%</span>
-                  </p>
-                  <p className="text-[11px] uppercase tracking-wider text-[#929292] mt-0.5">
-                    OTP Verified
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right-side Cinematic Car Advertisement Visual */}
-            <div className="lg:col-span-6 relative">
-              <motion.div style={{ x: carX, y: carY }} className="relative">
-                <HeroSupercar />
-              </motion.div>
-              {/* Floating Spec Badge */}
-              <div className="hidden sm:flex items-center gap-3 neo-glass rounded-xl px-4 py-2.5 absolute bottom-4 right-4 border border-[#252525]">
-                <Zap className="w-4 h-4 text-[#FFD400]" />
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#929292]">
-                    Precision Fleet
-                  </p>
-                  <p className="text-xs font-display font-bold text-white">
-                    Real-Time Geo-Matched Captains
-                  </p>
-                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* FLEET / SERVICES SECTION */}
-      <section id="services" className="py-20 sm:py-28 border-b border-[#252525] bg-[#080808]">
+      {/* FLEET CLASSES */}
+      <section id="services" className="py-16 sm:py-24 border-b border-white/[0.08] bg-[#080808]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 sm:mb-12">
             <div>
-              <span className="text-[11px] font-display uppercase tracking-[0.25em] text-[#FFD400]">
-                Curated Fleet Classes
-              </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-2">
-                Engineered for Every Urban Mission
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">
+                Choose your ride class
               </h2>
+              <p className="text-sm sm:text-base text-[#929292] mt-2 max-w-xl">
+                Three vehicle tiers designed for daily city trips, executive travel, and group journeys.
+              </p>
             </div>
-            <p className="text-sm text-[#929292] max-w-md">
-              Transparent real-time pricing calculated directly from live route distance and traffic duration.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
             {FLEET_CLASSES.map((tier) => (
               <div
                 key={tier.type}
-                className={`reveal-card rounded-2xl p-6 bg-[#111111] border transition-all duration-300 flex flex-col justify-between group ${
+                className={`fleet-reveal rounded-2xl p-5 sm:p-6 bg-[#111111] border transition-colors duration-200 flex flex-col justify-between ${
                   tier.featured
-                    ? 'border-[#FFD400]/60 neo-glow-yellow'
-                    : 'border-[#252525] hover:border-[#FFD400]/45'
+                    ? 'border-[#FFD400]/50'
+                    : 'border-white/10 hover:border-white/25'
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-[11px] font-display uppercase tracking-[0.18em] text-[#FFD400]">
-                      {tier.tagline}
-                    </span>
-                    <span className="px-2.5 py-1 rounded-md bg-[#171717] border border-[#252525] text-[10px] font-semibold uppercase tracking-wider text-[#929292]">
-                      {tier.multiplier}
-                    </span>
+                  <div className="h-40 sm:h-44 rounded-xl bg-[#080808] overflow-hidden flex items-center justify-center mb-5 p-2">
+                    <VehicleIllustration type={tier.type} />
                   </div>
 
-                  <div className="h-32 rounded-xl bg-[#080808] border border-[#252525] p-4 flex items-center justify-center mb-5 group-hover:border-[#FFD400]/30 transition">
-                    <VehicleIllustration
-                      type={tier.type}
-                      selected={tier.featured}
-                      className="w-full h-full group-hover:scale-105 transition-transform duration-300"
-                    />
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-display text-2xl font-bold text-white">{tier.name}</h3>
+                    <span className="text-xs font-medium text-[#FFD400]">{tier.eta}</span>
                   </div>
-
-                  <h3 className="font-display text-2xl font-bold text-white">{tier.name}</h3>
-                  <p className="text-xs text-[#FFD400] font-medium mt-0.5">{tier.type}</p>
-                  <p className="text-sm text-[#929292] mt-3 leading-relaxed">{tier.description}</p>
+                  <p className="text-xs text-[#929292] mt-0.5">{tier.subtitle}</p>
+                  <p className="text-sm text-[#b0b0b0] mt-3 leading-relaxed">{tier.description}</p>
                 </div>
 
-                <div className="mt-6 pt-5 border-t border-[#252525] flex items-center justify-between">
-                  <div className="flex items-center gap-3 text-xs text-[#929292]">
-                    <span className="inline-flex items-center gap-1">
-                      <Users className="w-3.5 h-3.5 text-[#FFD400]" /> {tier.capacity}
+                <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
+                  <div className="flex items-center gap-4 text-xs text-[#929292]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 text-white/70" /> {tier.capacity}
                     </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-[#FFD400]" /> {tier.eta}
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-white/70" /> Instant pickup
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleBookClick(tier.type)}
-                    className="inline-flex items-center gap-1 text-xs font-display font-bold uppercase tracking-wider text-[#FFD400] hover:underline"
+                    className="text-sm font-semibold text-[#FFD400] hover:underline inline-flex items-center gap-1"
                   >
                     Book <ArrowRight className="w-3.5 h-3.5" />
                   </button>
@@ -360,75 +269,52 @@ function Landing() {
         </div>
       </section>
 
-      {/* MOBILITY SYSTEM ARCHITECTURE */}
-      <section className="py-20 sm:py-24 bg-[#080808]">
+      {/* REAL STANDARDS STRIP */}
+      <section className="py-16 sm:py-20 bg-[#080808]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-12">
-            <span className="text-[11px] font-display uppercase tracking-[0.25em] text-[#FFD400]">
-              Precision Infrastructure
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-2">
-              Built Like a Live Telemetry Control System
-            </h2>
-          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mb-8">
+            Built for reliable city travel
+          </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {CAPABILITIES.map((cap) => {
-              const Icon = cap.icon;
+            {STANDARDS.map((item) => {
+              const Icon = item.icon;
               return (
                 <div
-                  key={cap.title}
-                  className="reveal-card p-6 rounded-2xl bg-[#111111] border border-[#252525] hover:border-[#FFD400]/40 transition"
+                  key={item.title}
+                  className="fleet-reveal p-5 rounded-2xl bg-[#111111] border border-white/10"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#171717] border border-[#252525] flex items-center justify-center mb-4">
-                    <Icon className="w-5 h-5 text-[#FFD400]" />
-                  </div>
-                  <h3 className="font-display font-bold text-base text-white">{cap.title}</h3>
-                  <p className="text-xs text-[#929292] mt-2 leading-relaxed">{cap.detail}</p>
+                  <Icon className="w-5 h-5 text-[#FFD400] mb-4" />
+                  <h3 className="font-display font-semibold text-base text-white">{item.title}</h3>
+                  <p className="text-sm text-[#929292] mt-1.5 leading-relaxed">{item.detail}</p>
                 </div>
               );
             })}
           </div>
-
-          {/* Bottom CTA */}
-          <div className="mt-14 p-8 sm:p-10 rounded-2xl bg-[#111111] border border-[#252525] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div>
-              <p className="text-[11px] font-display uppercase tracking-[0.22em] text-[#FFD400]">
-                Ready for Departure
-              </p>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
-                Command your next journey in seconds.
-              </h3>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => handleBookClick()}
-                className="neo-btn-yellow px-6 py-3.5 rounded-xl font-display font-bold text-xs uppercase tracking-[0.16em] inline-flex items-center gap-2"
-              >
-                <Navigation className="w-4 h-4" />
-                Open Live Booking
-              </button>
-              {user && (
-                <Link
-                  to="/dashboard"
-                  className="px-6 py-3.5 rounded-xl bg-[#171717] border border-[#252525] hover:border-[#FFD400]/50 text-xs font-display font-semibold uppercase tracking-[0.16em] text-white transition"
-                >
-                  Rider Dashboard
-                </Link>
-              )}
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* Minimal Footer */}
-      <footer className="border-t border-[#252525] py-8 bg-[#080808]">
+      {/* FOOTER */}
+      <footer className="border-t border-white/[0.08] py-8 bg-[#080808]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <BrandLogo size="sm" />
-          <p className="text-xs text-[#929292]">
-            Spacewalk Mobility Platform • Real-Time Geospatial Dispatch
-          </p>
+          <div className="flex items-center gap-6 text-xs text-[#929292]">
+            <Link to="/book" className="hover:text-white transition">
+              Book a ride
+            </Link>
+            <a href="#services" className="hover:text-white transition">
+              Fleet
+            </a>
+            {user ? (
+              <Link to="/dashboard" className="hover:text-white transition">
+                My trips
+              </Link>
+            ) : (
+              <Link to="/login" className="hover:text-white transition">
+                Log in
+              </Link>
+            )}
+          </div>
         </div>
       </footer>
     </div>

@@ -1,7 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { ArrowRight, Loader2, Lock, Mail } from 'lucide-react';
 import api from '../services/api';
 import toast from 'react-hot-toast';
@@ -43,80 +42,63 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#080808] text-white grid grid-cols-1 lg:grid-cols-12">
-      {/* Left Cinematic Visual Panel */}
-      <div className="hidden lg:flex lg:col-span-6 relative flex-col justify-between p-12 border-r border-[#252525] overflow-hidden">
-        <div
-          className="pointer-events-none absolute -bottom-24 -left-24 w-[520px] h-[520px] rounded-full blur-[120px] opacity-30"
-          style={{ background: 'radial-gradient(circle, #FFD400 0%, transparent 70%)' }}
-        />
-
+    <div className="min-h-[100dvh] bg-[#080808] text-white grid grid-cols-1 lg:grid-cols-12">
+      <div className="hidden lg:flex lg:col-span-6 relative flex-col justify-between p-12 border-r border-white/[0.08] overflow-hidden">
         <Link to="/" className="relative z-10 w-fit">
           <BrandLogo size="md" showTagline />
         </Link>
 
         <div className="relative z-10 my-auto">
           <HeroSupercar />
-          <div className="mt-8">
-            <span className="text-[11px] font-display uppercase tracking-[0.22em] text-[#FFD400]">
-              Rider Access
-            </span>
-            <h2 className="font-display text-4xl font-bold text-white mt-2 leading-tight">
-              Your City.
+          <div className="mt-6">
+            <h2 className="font-display text-4xl font-bold text-white leading-tight">
+              Your city.
               <br />
-              On Demand.
+              On demand.
             </h2>
           </div>
         </div>
 
         <p className="relative z-10 text-xs text-[#929292]">
-          Real-time WebSocket dispatch • Encrypted Razorpay checkout
+          Space Walk Urban Mobility
         </p>
       </div>
 
-      {/* Right Auth Form */}
-      <div className="lg:col-span-6 flex flex-col justify-center px-6 sm:px-12 lg:px-16 py-12">
-        <div className="lg:hidden mb-10">
+      <div className="lg:col-span-6 flex flex-col justify-center px-5 sm:px-12 lg:px-16 py-10">
+        <div className="lg:hidden mb-8">
           <Link to="/">
             <BrandLogo size="md" />
           </Link>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md mx-auto"
-        >
-          <span className="text-[11px] font-display uppercase tracking-[0.22em] text-[#FFD400]">
-            Sign In
-          </span>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-white mt-1.5">
-            Welcome Back
+        <div className="w-full max-w-md mx-auto">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-white">
+            Sign in
           </h1>
           <p className="text-sm text-[#929292] mt-2">
-            Access your live map, trip history, and instant dispatch.
+            Enter your account details to request a ride.
           </p>
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
             <div>
-              <label className="text-xs font-display uppercase tracking-[0.14em] text-[#929292] block mb-2">
-                Email Address
+              <label className="text-xs font-medium text-[#b5b5b5] block mb-1.5">
+                Email
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-[#929292] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
-                  placeholder="rider@example.com"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-[#111111] border border-[#252525] focus:border-[#FFD400] rounded-xl pl-10 pr-4 py-3.5 text-sm text-white placeholder-[#5a5a5a] outline-none transition"
+                  className="w-full h-12 bg-[#111111] border border-white/15 focus:border-[#FFD400] rounded-xl pl-10 pr-4 text-sm text-white placeholder-[#5a5a5a] outline-none transition"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-display uppercase tracking-[0.14em] text-[#929292] block mb-2">
+              <label className="text-xs font-medium text-[#b5b5b5] block mb-1.5">
                 Password
               </label>
               <div className="relative">
@@ -127,7 +109,7 @@ function Login() {
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-[#111111] border border-[#252525] focus:border-[#FFD400] rounded-xl pl-10 pr-4 py-3.5 text-sm text-white placeholder-[#5a5a5a] outline-none transition"
+                  className="w-full h-12 bg-[#111111] border border-white/15 focus:border-[#FFD400] rounded-xl pl-10 pr-4 text-sm text-white placeholder-[#5a5a5a] outline-none transition"
                 />
               </div>
             </div>
@@ -135,29 +117,29 @@ function Login() {
             <button
               type="submit"
               disabled={submitting}
-              className="neo-btn-yellow w-full py-4 rounded-xl font-display font-bold text-xs uppercase tracking-[0.18em] flex items-center justify-center gap-2 disabled:opacity-60"
+              className="bg-[#FFD400] hover:bg-[#ffe03d] text-[#080808] w-full h-12 rounded-xl font-display font-bold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60 mt-2"
             >
               {submitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Signing In...
+                  Signing in...
                 </>
               ) : (
                 <>
-                  Continue to Spacewalk
+                  Continue
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
           </form>
 
-          <p className="text-center text-sm text-[#929292] mt-8">
-            New to Spacewalk?{' '}
+          <p className="text-center text-sm text-[#929292] mt-7">
+            New to Space Walk?{' '}
             <Link to="/register" className="text-[#FFD400] font-semibold hover:underline">
               Create an account
             </Link>
           </p>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

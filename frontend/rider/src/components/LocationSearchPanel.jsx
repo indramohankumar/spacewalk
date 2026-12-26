@@ -1,15 +1,15 @@
 import React from 'react';
-import { MapPin, ArrowUpRight } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-function LocationSearchPanel({ suggestedLocations = [], loading = false, activeInput, onLocationSelect }) {
+function LocationSearchPanel({ suggestedLocations = [], loading = false, onLocationSelect }) {
   if (loading) {
     return (
-      <div className="mt-3 space-y-2">
+      <div className="space-y-2">
         {[1, 2, 3].map((item) => (
           <div
             key={item}
-            className="h-12 rounded-xl bg-[#171717] border border-[#252525] animate-pulse"
+            className="h-12 rounded-xl bg-[#1a1a1a] animate-pulse"
           />
         ))}
       </div>
@@ -22,32 +22,21 @@ function LocationSearchPanel({ suggestedLocations = [], loading = false, activeI
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 6 }}
+      initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mt-3 rounded-xl border border-[#252525] bg-[#111111] overflow-hidden divide-y divide-[#252525]/70 max-h-60 overflow-y-auto"
+      className="rounded-xl border border-white/10 bg-[#0c0c0c] overflow-hidden divide-y divide-white/[0.06] max-h-56 overflow-y-auto"
     >
-      <div className="px-3.5 py-2 bg-[#171717] flex items-center justify-between">
-        <span className="text-[10px] font-display uppercase tracking-[0.2em] text-[#929292]">
-          {activeInput === 'pickup' ? 'Pickup Suggestions' : 'Destination Suggestions'}
-        </span>
-        <span className="text-[10px] text-[#FFD400]">{suggestedLocations.length} found</span>
-      </div>
       {suggestedLocations.map((location, index) => (
         <button
           key={`${location}-${index}`}
           type="button"
           onClick={() => onLocationSelect(location)}
-          className="w-full flex items-center justify-between gap-3 px-3.5 py-3 text-left hover:bg-[#171717] transition group"
+          className="w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-[#1a1a1a] active:bg-[#1f1f1f] transition min-h-[48px]"
         >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#171717] border border-[#252525] group-hover:border-[#FFD400]/60 flex items-center justify-center shrink-0 transition">
-              <MapPin className="w-4 h-4 text-[#FFD400]" />
-            </div>
-            <p className="text-sm text-white/90 group-hover:text-white truncate">
-              {location}
-            </p>
+          <div className="w-8 h-8 rounded-lg bg-[#1a1a1a] flex items-center justify-center shrink-0">
+            <MapPin className="w-4 h-4 text-[#FFD400]" />
           </div>
-          <ArrowUpRight className="w-4 h-4 text-[#929292] group-hover:text-[#FFD400] shrink-0 transition" />
+          <p className="text-sm text-white/90 truncate">{location}</p>
         </button>
       ))}
     </motion.div>
