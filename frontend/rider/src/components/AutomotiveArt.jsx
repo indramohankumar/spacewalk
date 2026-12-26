@@ -29,31 +29,190 @@ export function BrandLogo({ size = 'md', showTagline = false }) {
 }
 
 /**
- * Photorealistic studio flagship photograph with seamless dark edge blending
+ * Original black-and-gold studio-lit flagship coupe illustration for Hero Section
  */
 export function HeroSupercar({ className = '' }) {
   return (
     <div className={`relative w-full select-none ${className}`}>
-      {/* Subtle overhead yellow studio rim aura */}
+      {/* Studio Ambient Yellow & Rim Glow */}
       <div
-        className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 w-3/4 h-40 blur-3xl opacity-35"
+        className="absolute -inset-6 rounded-full opacity-45 blur-3xl pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse at center, rgba(255,212,0,0.32) 0%, transparent 72%)',
+            'radial-gradient(ellipse at 55% 48%, rgba(255,212,0,0.22) 0%, rgba(255,212,0,0.05) 45%, transparent 72%)',
         }}
       />
 
-      <img
-        src="/images/hero-car.jpg"
-        alt="Space Walk matte black performance sedan"
-        className="w-full h-auto object-cover rounded-2xl contrast-[1.08] brightness-[1.04] saturate-[1.06] drop-shadow-[0_24px_48px_rgba(0,0,0,0.9)] relative z-10"
-        style={{
-          WebkitMaskImage:
-            'radial-gradient(ellipse 88% 82% at 52% 52%, black 55%, transparent 98%)',
-          maskImage:
-            'radial-gradient(ellipse 88% 82% at 52% 52%, black 55%, transparent 98%)',
-        }}
-      />
+      <svg
+        viewBox="0 0 920 440"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="w-full h-auto relative z-10 drop-shadow-[0_32px_48px_rgba(0,0,0,0.95)]"
+      >
+        <defs>
+          <linearGradient id="heroBodyGrad" x1="120" y1="130" x2="780" y2="320" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#1E1E22" />
+            <stop offset="32%" stopColor="#121215" />
+            <stop offset="68%" stopColor="#0B0B0D" />
+            <stop offset="100%" stopColor="#18181C" />
+          </linearGradient>
+          <linearGradient id="heroRoofHighlight" x1="250" y1="125" x2="640" y2="180" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFD400" stopOpacity="0.95" />
+            <stop offset="45%" stopColor="#FFFFFF" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#FFD400" stopOpacity="0.15" />
+          </linearGradient>
+          <linearGradient id="heroGlassGrad" x1="280" y1="132" x2="590" y2="215" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#26282E" />
+            <stop offset="40%" stopColor="#0E0F12" />
+            <stop offset="100%" stopColor="#1A1B20" />
+          </linearGradient>
+          <linearGradient id="heroFloorLight" x1="80" y1="355" x2="840" y2="355" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFD400" stopOpacity="0" />
+            <stop offset="28%" stopColor="#FFD400" stopOpacity="0.35" />
+            <stop offset="65%" stopColor="#FFD400" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#FFD400" stopOpacity="0" />
+          </linearGradient>
+          <filter id="yellowBeamBlur" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="8" />
+          </filter>
+        </defs>
+
+        {/* Ground Shadow & Reflective Studio Plane */}
+        <ellipse cx="470" cy="348" rx="370" ry="26" fill="#000000" opacity="0.92" />
+        <ellipse cx="450" cy="352" rx="330" ry="12" fill="url(#heroFloorLight)" opacity="0.7" />
+        <line x1="70" y1="352" x2="850" y2="352" stroke="url(#heroFloorLight)" strokeWidth="1.5" />
+
+        {/* Headlight Light Cone Casting Left */}
+        <polygon
+          points="148,266 12,248 12,312 152,282"
+          fill="#FFD400"
+          opacity="0.12"
+          filter="url(#yellowBeamBlur)"
+        />
+
+        {/* Lower Carbon Aero Splitter & Side Skirt */}
+        <path
+          d="M116 304 L215 312 L725 312 L818 296 L802 315 L690 322 L205 322 L106 312 Z"
+          fill="#060607"
+          stroke="#262626"
+          strokeWidth="1"
+        />
+
+        {/* Main Supercar Sculpted Chassis (Facing Left) */}
+        <path
+          d="M115 288
+             C112 258, 134 236, 178 224
+             L255 206
+             C298 160, 355 128, 438 126
+             C530 124, 608 152, 682 198
+             L778 212
+             C815 218, 835 236, 832 268
+             L820 296
+             L735 304
+             C732 255, 650 255, 646 306
+             L322 306
+             C318 254, 224 254, 220 304
+             L122 298 Z"
+          fill="url(#heroBodyGrad)"
+          stroke="#2A2A2E"
+          strokeWidth="1.5"
+        />
+
+        {/* Sculpted Side Air Intake & Door Crease */}
+        <path
+          d="M342 256 C415 245, 515 246, 595 256 C575 276, 545 286, 490 288 L352 284 Z"
+          fill="#0B0B0D"
+          stroke="#232327"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M335 224 C430 218, 540 222, 632 232"
+          stroke="#FFD400"
+          strokeOpacity="0.42"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+
+        {/* Cabin Glass Canopy */}
+        <path
+          d="M276 205
+             C315 162, 368 136, 440 135
+             C518 134, 584 158, 638 198
+             L565 206
+             L276 205 Z"
+          fill="url(#heroGlassGrad)"
+          stroke="#323238"
+          strokeWidth="1.2"
+        />
+        {/* Glass Pillar Divider */}
+        <path d="M446 136 L432 205" stroke="#101013" strokeWidth="7" />
+        <path d="M446 136 L432 205" stroke="#2D2D34" strokeWidth="1" />
+
+        {/* Studio Roofline Yellow Rim Highlight */}
+        <path
+          d="M275 204 C316 158, 368 130, 442 127 C522 125, 596 151, 672 197"
+          stroke="url(#heroRoofHighlight)"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+
+        {/* Aggressive Yellow LED Headlight Blade */}
+        <path
+          d="M142 252 L198 238 L212 246 L148 262 Z"
+          fill="#FFD400"
+          filter="url(#yellowBeamBlur)"
+          opacity="0.7"
+        />
+        <path
+          d="M138 253 L196 238 L208 244 L145 259 Z"
+          fill="#FFD400"
+        />
+        <path d="M146 255 L192 243" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
+
+        {/* Rear Tail Light Strip */}
+        <path
+          d="M785 224 L828 232 L826 240 L782 232 Z"
+          fill="#FFD400"
+          opacity="0.9"
+        />
+
+        {/* Side Mirror */}
+        <path d="M322 202 L348 194 L356 203 L328 209 Z" fill="#17171B" stroke="#FFD400" strokeOpacity="0.45" strokeWidth="1" />
+
+        {/* Front Wheel Assembly */}
+        <g transform="translate(271, 296)">
+          <circle r="53" fill="#060607" stroke="#1E1E22" strokeWidth="3" />
+          <circle r="41" fill="#0D0D10" stroke="#2D2D33" strokeWidth="1.5" />
+          {/* Yellow Brake Caliper */}
+          <path d="M14 -24 A28 28 0 0 1 28 8 L18 10 A18 18 0 0 0 8 -14 Z" fill="#FFD400" />
+          {/* Turbine Spokes */}
+          <g stroke="#8E8E98" strokeWidth="2.4" strokeLinecap="round">
+            <line x1="0" y1="-38" x2="0" y2="38" />
+            <line x1="-38" y1="0" x2="38" y2="0" />
+            <line x1="-27" y1="-27" x2="27" y2="27" />
+            <line x1="27" y1="-27" x2="-27" y2="27" />
+          </g>
+          <circle r="11" fill="#151518" stroke="#FFD400" strokeWidth="2" />
+          <circle r="4" fill="#FFD400" />
+        </g>
+
+        {/* Rear Wheel Assembly */}
+        <g transform="translate(691, 296)">
+          <circle r="55" fill="#060607" stroke="#1E1E22" strokeWidth="3" />
+          <circle r="43" fill="#0D0D10" stroke="#2D2D33" strokeWidth="1.5" />
+          {/* Yellow Brake Caliper */}
+          <path d="M-28 -10 A28 28 0 0 1 -6 -28 L-2 -18 A18 18 0 0 0 -18 -4 Z" fill="#FFD400" />
+          {/* Turbine Spokes */}
+          <g stroke="#8E8E98" strokeWidth="2.4" strokeLinecap="round">
+            <line x1="0" y1="-40" x2="0" y2="40" />
+            <line x1="-40" y1="0" x2="40" y2="0" />
+            <line x1="-28" y1="-28" x2="28" y2="28" />
+            <line x1="28" y1="-28" x2="-28" y2="28" />
+          </g>
+          <circle r="11.5" fill="#151518" stroke="#FFD400" strokeWidth="2" />
+          <circle r="4.5" fill="#FFD400" />
+        </g>
+      </svg>
     </div>
   );
 }
