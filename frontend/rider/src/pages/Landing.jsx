@@ -305,6 +305,13 @@ function Landing() {
             <a href="#services" className="hover:text-white transition">
               Fleet
             </a>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('spacewalk:replay-intro'))}
+              className="hover:text-[#FFD400] transition"
+            >
+              Replay intro
+            </button>
             {user ? (
               <Link to="/dashboard" className="hover:text-white transition">
                 My trips

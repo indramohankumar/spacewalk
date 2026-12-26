@@ -218,23 +218,129 @@ export function HeroSupercar({ className = '' }) {
 }
 
 /**
- * Photorealistic yellow sports car profile for GSAP preloader
+ * Sleek sports car with concentric spinning black circular tires & fixed gold brake calipers
  */
 export function LoaderSupercar({ className = '' }) {
   return (
-    <div className="relative w-full overflow-hidden">
-      <img
-        src="/images/loader-car.jpg"
-        alt="Space Walk yellow sports car"
-        className={`w-full h-auto object-contain contrast-[1.06] brightness-[1.04] ${className}`}
-        style={{
-          WebkitMaskImage:
-            'radial-gradient(ellipse 92% 84% at 50% 52%, black 60%, transparent 98%)',
-          maskImage:
-            'radial-gradient(ellipse 92% 84% at 50% 52%, black 60%, transparent 98%)',
-        }}
+    <svg
+      viewBox="0 0 600 200"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`w-full h-auto ${className}`}
+    >
+      <defs>
+        <linearGradient id="loaderGoldBody" x1="55" y1="65" x2="520" y2="145" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#B88E00" />
+          <stop offset="35%" stopColor="#FFD400" />
+          <stop offset="72%" stopColor="#FFE566" />
+          <stop offset="100%" stopColor="#C99B00" />
+        </linearGradient>
+        <linearGradient id="loaderCarbon" x1="70" y1="130" x2="520" y2="145" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#16161A" />
+          <stop offset="50%" stopColor="#26262C" />
+          <stop offset="100%" stopColor="#111114" />
+        </linearGradient>
+        <linearGradient id="loaderBeam" x1="488" y1="115" x2="600" y2="115" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFD400" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#FFD400" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="loaderStreak" x1="0" y1="110" x2="170" y2="110" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFD400" stopOpacity="0" />
+          <stop offset="100%" stopColor="#FFD400" stopOpacity="0.55" />
+        </linearGradient>
+      </defs>
+
+      {/* Motion Speed Trails */}
+      <rect x="0" y="95" width="135" height="2" rx="1" fill="url(#loaderStreak)" />
+      <rect x="14" y="114" width="105" height="1.5" rx="0.75" fill="url(#loaderStreak)" />
+      <rect x="4" y="142" width="175" height="2" rx="1" fill="url(#loaderStreak)" />
+
+      {/* Ground Contact Shadow */}
+      <ellipse cx="305" cy="171" rx="225" ry="11" fill="#000000" opacity="0.92" />
+
+      {/* Forward Headlight Beam */}
+      <polygon points="498,108 600,88 600,144 494,124" fill="url(#loaderBeam)" />
+
+      {/* Aerodynamic Yellow & Carbon Body */}
+      <path
+        d="M64 136
+           L58 112
+           C62 98, 86 92, 128 88
+           C176 56, 232 42, 300 42
+           C358 42, 408 60, 448 88
+           L506 100
+           C526 105, 534 118, 528 136
+           L482 142
+           C476 104, 414 104, 408 144
+           L192 144
+           C186 104, 124 104, 118 142
+           L68 139 Z"
+        fill="url(#loaderGoldBody)"
       />
-    </div>
+
+      {/* Carbon Side Intake & Aero Splitter */}
+      <path d="M238 114 C285 106, 338 108, 376 116 L360 132 L245 130 Z" fill="#111114" opacity="0.9" />
+      <path d="M62 138 L120 142 L408 144 L526 136 L520 148 L408 152 L118 151 L58 144 Z" fill="url(#loaderCarbon)" />
+
+      {/* Tinted Canopy Glass */}
+      <path
+        d="M156 88 C196 58, 244 48, 300 48 C354 48, 394 63, 428 88 Z"
+        fill="#0D0D10"
+        stroke="#27272D"
+        strokeWidth="1.2"
+      />
+      <line x1="288" y1="48" x2="296" y2="88" stroke="#18181D" strokeWidth="4.5" />
+
+      {/* Headlight & Taillight Blades */}
+      <path d="M488 103 L520 109 L513 116 L484 110 Z" fill="#FFFFFF" />
+      <rect x="61" y="104" width="18" height="5" rx="2.5" fill="#FF3B30" />
+
+      {/* Rear Black Circular Tire Assembly */}
+      <g transform="translate(155, 138)">
+        {/* Fixed Gold Brake Caliper */}
+        <path d="M12 -20 A22 22 0 0 1 22 6 L15 8 A15 15 0 0 0 7 -12 Z" fill="#FFD400" />
+        {/* Concentric Rotating Black Tire + Spokes */}
+        <g className="loader-wheel">
+          {/* Outer Black Circular Rubber Tire */}
+          <circle r="34" fill="#08080A" stroke="#1E1E24" strokeWidth="2.5" />
+          {/* Subtle Tire Sidewall Ring */}
+          <circle r="29" fill="none" stroke="#18181D" strokeWidth="2" strokeDasharray="8 6" />
+          {/* Alloy Rim */}
+          <circle r="22" fill="#111115" stroke="#32323A" strokeWidth="1.5" />
+          <g stroke="#9CA3AF" strokeWidth="2.2" strokeLinecap="round">
+            <line x1="-19" y1="0" x2="19" y2="0" />
+            <line x1="0" y1="-19" x2="0" y2="19" />
+            <line x1="-13.5" y1="-13.5" x2="13.5" y2="13.5" />
+            <line x1="13.5" y1="-13.5" x2="-13.5" y2="13.5" />
+          </g>
+          <circle r="6.5" fill="#09090B" stroke="#FFD400" strokeWidth="1.8" />
+          <circle r="2.2" fill="#FFD400" />
+        </g>
+      </g>
+
+      {/* Front Black Circular Tire Assembly */}
+      <g transform="translate(445, 138)">
+        {/* Fixed Gold Brake Caliper */}
+        <path d="M-22 -6 A22 22 0 0 1 -6 -22 L-3 -14 A15 15 0 0 0 -14 -3 Z" fill="#FFD400" />
+        {/* Concentric Rotating Black Tire + Spokes */}
+        <g className="loader-wheel">
+          {/* Outer Black Circular Rubber Tire */}
+          <circle r="34" fill="#08080A" stroke="#1E1E24" strokeWidth="2.5" />
+          {/* Subtle Tire Sidewall Ring */}
+          <circle r="29" fill="none" stroke="#18181D" strokeWidth="2" strokeDasharray="8 6" />
+          {/* Alloy Rim */}
+          <circle r="22" fill="#111115" stroke="#32323A" strokeWidth="1.5" />
+          <g stroke="#9CA3AF" strokeWidth="2.2" strokeLinecap="round">
+            <line x1="-19" y1="0" x2="19" y2="0" />
+            <line x1="0" y1="-19" x2="0" y2="19" />
+            <line x1="-13.5" y1="-13.5" x2="13.5" y2="13.5" />
+            <line x1="13.5" y1="-13.5" x2="-13.5" y2="13.5" />
+          </g>
+          <circle r="6.5" fill="#09090B" stroke="#FFD400" strokeWidth="1.8" />
+          <circle r="2.2" fill="#FFD400" />
+        </g>
+      </g>
+    </svg>
   );
 }
 
