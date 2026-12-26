@@ -30,16 +30,24 @@ export function BrandLogo({ size = 'md', showTagline = false }) {
 
 export function HeroSupercar({ className = '' }) {
   return (
-    <div className={`relative w-full select-none ${className}`}>
+    <div className={`relative w-full select-none overflow-hidden rounded-2xl ${className}`}>
+      <div
+        className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-4/5 h-44 blur-3xl opacity-35"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(255,212,0,0.32) 0%, transparent 72%)',
+        }}
+      />
       <img
         src="/images/hero-car.jpg"
         alt="Space Walk matte black performance sedan"
-        className="w-full h-auto object-cover rounded-2xl"
+        className="w-full h-auto object-cover contrast-[1.07] brightness-[1.04] saturate-[1.05]"
+      />
+      <div
+        className="pointer-events-none absolute inset-0"
         style={{
-          WebkitMaskImage:
-            'radial-gradient(ellipse 88% 82% at 52% 52%, black 55%, transparent 98%)',
-          maskImage:
-            'radial-gradient(ellipse 88% 82% at 52% 52%, black 55%, transparent 98%)',
+          background:
+            'linear-gradient(to right, #080808 0%, transparent 16%, transparent 86%, #080808 100%), linear-gradient(to bottom, #080808 0%, transparent 14%, transparent 80%, #080808 100%)',
         }}
       />
     </div>

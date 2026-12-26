@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
@@ -26,82 +26,105 @@ function Navbar({ transparent = false }) {
     navigate('/login');
   };
 
-  const navLinkClass = (path) =>
-    `text-sm font-medium transition-colors ${
-      location.pathname === path ? 'text-white' : 'text-[#929292] hover:text-white'
-    }`;
+  const navItems = [
+    { label: 'Home', to: '/', isAnchor: false },
+    { label: 'Ride', to: '/book', isAnchor: false },
+    { label: 'Fleet', to: '/#services', isAnchor: true },
+    ...(user ? [{ label: 'My trips', to: '/dashboard', isAnchor: false }] : []),
+  ];
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-200 ${
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         transparent
-          ? 'bg-[#080808]/80 backdrop-blur-md border-b border-white/[0.07]'
-          : 'bg-[#080808]/95 backdrop-blur-md border-b border-[#252525]'
+          ? 'bg-[#080808]/75 backdrop-blur-xl border-b border-white/[0.08]'
+          : 'bg-[#080808]/95 backdrop-blur-xl border-b border-white/[0.1]'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-10">
-          <Link to="/" className="shrink-0 focus:outline-none">
-            <BrandLogo size="sm" />
-          </Link>
+        {/* Left: Space Walk Brand */}
+        <Link
+          to="/"
+          className="shrink-0 focus:outline-none hover:opacity-90 transition-opacity"
+        >
+          <BrandLogo size="sm" />
+        </Link>
 
-          {/* Clean Grounded Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-7">
-            <Link to="/book" className={navLinkClass('/book')}>
-              Ride
-            </Link>
-            <a
-              href="/#services"
-              className="text-sm font-medium text-[#929292] hover:text-white transition-colors"
-            >
-              Fleet
-            </a>
-            {user && (
-              <Link to="/dashboard" className={navLinkClass('/dashboard')}>
-                My trips
+        {/* Center: Clean Desktop Navigation with Active Indicator */}
+        <nav className="hidden md:flex items-center gap-1">
+          {navItems.map((item) => {
+            const isActive = !item.isAnchor && location.pathname === item.to;
+            const classes = `relative px-4 py-2 text-sm font-medium transition-colors rounded-full ${
+              isActive ? 'text-white' : 'text-[#9a9a9a] hover:text-white'
+            }`;
+
+            if (item.isAnchor) {
+              return (
+                <a key={item.label} href={item.to} className={classes}>
+                  {item.label}
+                </a>
+              );
+            }
+
+            return (
+              <Link key={item.label} to={item.to} className={classes}>
+                {item.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="navbar-active-dot"
+                    className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-[2px] rounded-full bg-[#FFD400]"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  />
+                )}
               </Link>
-            )}
-          </nav>
-        </div>
+            );
+          })}
+        </nav>
 
-        {/* Desktop Right Actions */}
-        <div className="hidden md:flex items-center gap-5">
+        {/* Right: Balanced Desktop Actions */}
+        <div className="hidden md:flex items-center gap-3">
           {user ? (
             <>
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 text-sm font-medium text-white/90 hover:text-white transition"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full hover:bg-white/[0.06] text-sm font-medium text-white/90 hover:text-white transition"
               >
-                <span className="w-7 h-7 rounded-full bg-[#1a1a1a] border border-white/15 flex items-center justify-center text-xs font-semibold text-[#FFD400] uppercase">
+                <span className="w-6 h-6 rounded-full bg-[#1a1a1a] border border-white/15 flex items-center justify-center text-[11px] font-bold text-[#FFD400] uppercase">
                   {user.fullname?.firstname?.[0] || 'U'}
                 </span>
-                <span className="capitalize">{user.fullname?.firstname || 'Account'}</span>
+                <span className="capitalize max-w-[110px] truncate">
+                  {user.fullname?.firstname || 'Account'}
+                </span>
               </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="text-sm font-medium text-[#929292] hover:text-white transition"
-              >
-                Log out
-              </button>
+
               <Link
                 to="/book"
-                className="bg-[#FFD400] hover:bg-[#ffe03d] text-[#080808] px-4 py-2 rounded-full text-sm font-semibold transition"
+                className="bg-[#FFD400] hover:bg-[#ffe03d] active:scale-[0.98] text-[#080808] px-4 py-2 rounded-full text-sm font-semibold transition shadow-[0_0_20px_rgba(255,212,0,0.18)]"
               >
                 Book a ride
               </Link>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Log out"
+                aria-label="Log out"
+                className="w-9 h-9 rounded-full flex items-center justify-center text-[#929292] hover:text-white hover:bg-white/[0.06] transition"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             </>
           ) : (
             <>
               <Link
                 to="/login"
-                className="text-sm font-medium text-white/85 hover:text-white transition"
+                className="px-3.5 py-2 rounded-full text-sm font-medium text-white/85 hover:text-white hover:bg-white/[0.05] transition"
               >
                 Log in
               </Link>
               <Link
                 to="/register"
-                className="bg-[#FFD400] hover:bg-[#ffe03d] text-[#080808] px-4 py-2 rounded-full text-sm font-semibold transition"
+                className="bg-[#FFD400] hover:bg-[#ffe03d] active:scale-[0.98] text-[#080808] px-4.5 py-2 rounded-full text-sm font-semibold transition shadow-[0_0_20px_rgba(255,212,0,0.18)]"
               >
                 Sign up
               </Link>
@@ -110,10 +133,10 @@ function Navbar({ transparent = false }) {
         </div>
 
         {/* Mobile Right Actions */}
-        <div className="flex md:hidden items-center gap-2.5">
+        <div className="flex md:hidden items-center gap-2">
           <Link
             to={user ? '/book' : '/login'}
-            className="bg-[#FFD400] text-[#080808] px-3.5 py-1.5 rounded-full text-xs font-semibold"
+            className="bg-[#FFD400] active:scale-[0.97] text-[#080808] px-3.5 py-1.5 rounded-full text-xs font-semibold transition"
           >
             {user ? 'Book ride' : 'Log in'}
           </Link>
@@ -121,41 +144,41 @@ function Navbar({ transparent = false }) {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle menu"
-            className="p-2 rounded-full text-white hover:bg-white/10 transition"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Clean Mobile Drawer */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden border-t border-white/10 bg-[#080808] overflow-hidden"
+            className="md:hidden border-t border-white/10 bg-[#080808]/95 backdrop-blur-xl overflow-hidden"
           >
             <div className="px-4 py-4 flex flex-col gap-1">
               <Link
                 to="/"
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-3 rounded-xl text-base font-medium text-white hover:bg-[#111111]"
+                className="px-3 py-3 rounded-xl text-base font-medium text-white hover:bg-white/[0.05]"
               >
                 Home
               </Link>
               <Link
                 to="/book"
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-3 rounded-xl text-base font-medium text-white hover:bg-[#111111]"
+                className="px-3 py-3 rounded-xl text-base font-medium text-white hover:bg-white/[0.05]"
               >
                 Book a ride
               </Link>
               <a
                 href="/#services"
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-3 rounded-xl text-base font-medium text-[#929292] hover:text-white hover:bg-[#111111]"
+                className="px-3 py-3 rounded-xl text-base font-medium text-[#929292] hover:text-white hover:bg-white/[0.05]"
               >
                 Fleet &amp; services
               </a>
@@ -164,16 +187,17 @@ function Navbar({ transparent = false }) {
                   <Link
                     to="/dashboard"
                     onClick={() => setMobileOpen(false)}
-                    className="px-3 py-3 rounded-xl text-base font-medium text-white hover:bg-[#111111]"
+                    className="px-3 py-3 rounded-xl text-base font-medium text-white hover:bg-white/[0.05]"
                   >
                     My trips &amp; account
                   </Link>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="mt-2 px-3 py-3 rounded-xl text-base font-medium text-red-400 hover:bg-red-500/10 text-left"
+                    className="mt-2 px-3 py-3 rounded-xl text-base font-medium text-red-400 hover:bg-red-500/10 text-left flex items-center justify-between"
                   >
-                    Log out
+                    <span>Log out</span>
+                    <LogOut className="w-4 h-4" />
                   </button>
                 </>
               ) : (
@@ -181,7 +205,7 @@ function Navbar({ transparent = false }) {
                   <Link
                     to="/login"
                     onClick={() => setMobileOpen(false)}
-                    className="py-3 rounded-xl bg-[#111111] border border-[#252525] text-center text-sm font-semibold text-white"
+                    className="py-3 rounded-xl bg-[#111111] border border-white/15 text-center text-sm font-semibold text-white"
                   >
                     Log in
                   </Link>

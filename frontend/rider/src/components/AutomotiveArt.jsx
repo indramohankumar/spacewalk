@@ -29,20 +29,33 @@ export function BrandLogo({ size = 'md', showTagline = false }) {
 }
 
 /**
- * Photorealistic studio flagship photograph with seamless dark edge blending
+ * Enhanced photorealistic studio flagship photograph with directional edge feathering
+ * that preserves the wet-asphalt studio reflections while blending cleanly into #080808.
  */
 export function HeroSupercar({ className = '' }) {
   return (
-    <div className={`relative w-full select-none ${className}`}>
+    <div className={`relative w-full select-none overflow-hidden rounded-2xl ${className}`}>
+      {/* Subtle overhead yellow studio rim light */}
+      <div
+        className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-4/5 h-44 blur-3xl opacity-35"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(255,212,0,0.32) 0%, transparent 72%)',
+        }}
+      />
+
       <img
         src="/images/hero-car.jpg"
         alt="Space Walk matte black performance sedan"
-        className="w-full h-auto object-cover rounded-2xl"
+        className="w-full h-auto object-cover contrast-[1.07] brightness-[1.04] saturate-[1.05]"
+      />
+
+      {/* Directional studio vignette: dissolves edges smoothly into #080808 while keeping wet asphalt */}
+      <div
+        className="pointer-events-none absolute inset-0"
         style={{
-          WebkitMaskImage:
-            'radial-gradient(ellipse 88% 82% at 52% 52%, black 55%, transparent 98%)',
-          maskImage:
-            'radial-gradient(ellipse 88% 82% at 52% 52%, black 55%, transparent 98%)',
+          background:
+            'linear-gradient(to right, #080808 0%, transparent 16%, transparent 86%, #080808 100%), linear-gradient(to bottom, #080808 0%, transparent 14%, transparent 80%, #080808 100%)',
         }}
       />
     </div>
@@ -54,17 +67,19 @@ export function HeroSupercar({ className = '' }) {
  */
 export function LoaderSupercar({ className = '' }) {
   return (
-    <img
-      src="/images/loader-car.jpg"
-      alt="Space Walk yellow sports car"
-      className={`w-full h-auto object-contain ${className}`}
-      style={{
-        WebkitMaskImage:
-          'radial-gradient(ellipse 90% 80% at 50% 52%, black 56%, transparent 96%)',
-        maskImage:
-          'radial-gradient(ellipse 90% 80% at 50% 52%, black 56%, transparent 96%)',
-      }}
-    />
+    <div className="relative w-full overflow-hidden">
+      <img
+        src="/images/loader-car.jpg"
+        alt="Space Walk yellow sports car"
+        className={`w-full h-auto object-contain contrast-[1.06] brightness-[1.04] ${className}`}
+        style={{
+          WebkitMaskImage:
+            'radial-gradient(ellipse 92% 84% at 50% 52%, black 60%, transparent 98%)',
+          maskImage:
+            'radial-gradient(ellipse 92% 84% at 50% 52%, black 60%, transparent 98%)',
+        }}
+      />
+    </div>
   );
 }
 
@@ -75,23 +90,25 @@ const VEHICLE_IMAGE_MAP = {
 };
 
 /**
- * Real studio side-profile car photography for Vehicle Selection & Fleet cards
+ * Enhanced studio side-profile car photography for Vehicle Selection & Fleet cards
  */
 export function VehicleIllustration({ type = 'UberGo', className = '' }) {
   const src = VEHICLE_IMAGE_MAP[type] || VEHICLE_IMAGE_MAP.UberGo;
 
   return (
-    <img
-      src={src}
-      alt={`${type} vehicle`}
-      loading="lazy"
-      className={`w-full h-full object-contain ${className}`}
-      style={{
-        WebkitMaskImage:
-          'radial-gradient(ellipse 92% 84% at 50% 52%, black 60%, transparent 98%)',
-        maskImage:
-          'radial-gradient(ellipse 92% 84% at 50% 52%, black 60%, transparent 98%)',
-      }}
-    />
+    <div className={`relative w-full h-full overflow-hidden flex items-center justify-center ${className}`}>
+      <img
+        src={src}
+        alt={`${type} vehicle`}
+        loading="lazy"
+        className="w-full h-full object-contain contrast-[1.06] brightness-[1.05]"
+        style={{
+          WebkitMaskImage:
+            'radial-gradient(ellipse 94% 86% at 50% 52%, black 65%, transparent 99%)',
+          maskImage:
+            'radial-gradient(ellipse 94% 86% at 50% 52%, black 65%, transparent 99%)',
+        }}
+      />
+    </div>
   );
 }
