@@ -1,44 +1,53 @@
 import React from 'react';
+import { motion } from 'framer-motion';
+import { Flag, Navigation } from 'lucide-react';
 
 function RideInProgressPanel({ ride, onComplete }) {
-    if (!ride) return null;
-    const rider = ride.rider || ride.user;
+  if (!ride) return null;
+  const rider = ride.rider || ride.user;
 
-    return (
-        <div className="fixed bottom-0 left-0 right-0 z-20 bg-white rounded-t-2xl p-6 shadow-2xl">
-            <div className="flex justify-between items-center mb-4">
-                <div className="text-left">
-                    <p className="text-xs text-gray-400">RIDER</p>
-                    <h2 className="text-lg font-bold text-gray-900 capitalize">
-                        {rider?.fullname?.firstname} {rider?.fullname?.lastname}
-                    </h2>
-                </div>
-                <div className="text-right">
-                    <p className="text-xs text-gray-400">Fare</p>
-                    <p className="text-lg font-black">&#8377;{ride.fare}</p>
-                </div>
-            </div>
-
-            <div className="bg-gray-100 rounded-xl p-4 mb-5">
-                <p className="text-xs text-gray-400 font-medium mb-1">DESTINATION</p>
-                <p className="text-sm font-semibold text-gray-800">{ride.destination}</p>
-            </div>
-
-            <div className="mb-5 flex items-center justify-center gap-2">
-                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                <span className="text-xs text-gray-400 font-medium uppercase tracking-widest">
-                    Ride in Progress
-                </span>
-            </div>
-
-            <button
-                onClick={onComplete}
-                className="w-full bg-black text-white font-semibold py-4 rounded-xl hover:bg-gray-900 transition active:scale-95"
-            >
-                Complete Ride
-            </button>
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="flex flex-col gap-4"
+    >
+      <div className="flex justify-between items-center p-4 rounded-xl bg-[#171717] border border-[#252525]">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-[10px] font-display uppercase tracking-[0.18em] text-emerald-400">
+              Trip Ongoing
+            </span>
+          </div>
+          <h2 className="font-display text-lg font-bold text-white capitalize truncate">
+            {rider?.fullname?.firstname} {rider?.fullname?.lastname}
+          </h2>
         </div>
-    );
+        <div className="text-right shrink-0">
+          <p className="text-[10px] uppercase tracking-wider text-[#929292]">Fare</p>
+          <p className="font-display text-xl font-bold text-[#FFD400]">₹{ride.fare}</p>
+        </div>
+      </div>
+
+      <div className="p-4 rounded-xl bg-[#111111] border border-[#252525] space-y-1">
+        <div className="flex items-center gap-2 text-[10px] font-display uppercase tracking-[0.18em] text-[#929292]">
+          <Navigation className="w-3.5 h-3.5 text-[#FFD400]" />
+          Active Destination
+        </div>
+        <p className="text-sm font-medium text-white">{ride.destination}</p>
+      </div>
+
+      <button
+        type="button"
+        onClick={onComplete}
+        className="neo-btn-yellow w-full py-4 rounded-xl font-display font-bold text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2"
+      >
+        <Flag className="w-4 h-4" />
+        Complete Ride
+      </button>
+    </motion.div>
+  );
 }
 
 export default RideInProgressPanel;

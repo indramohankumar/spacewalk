@@ -1,1 +1,124 @@
 @import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-primary: #080808;
+    --bg-secondary: #111111;
+    --bg-elevated: #171717;
+    --accent-yellow: #FFD400;
+    --text-primary: #FFFFFF;
+    --text-secondary: #929292;
+    --border-subtle: #252525;
+  }
+
+  html {
+    background-color: #080808;
+    color: #FFFFFF;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #080808;
+    color: #FFFFFF;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Space Grotesk', sans-serif;
+    letter-spacing: -0.025em;
+  }
+}
+
+/* Custom Neo-Noir Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080808;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #252525;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FFD400;
+}
+
+/* Dark Leaflet Map Overrides */
+.leaflet-container {
+  background: #080808 !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(8, 8, 8, 0.72) !important;
+  color: #6f6f6f !important;
+  font-size: 10px !important;
+  backdrop-filter: blur(8px);
+  border-top-left-radius: 6px;
+}
+
+.leaflet-control-attribution a {
+  color: #929292 !important;
+}
+
+/* Pulsing Marker Animation */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.neo-pulse-ring {
+  animation: pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Glassmorphism & Yellow Glows */
+.neo-glass {
+  background: rgba(17, 17, 17, 0.84);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid #252525;
+}
+
+.neo-glow-yellow {
+  box-shadow: 0 0 32px rgba(255, 212, 0, 0.16), inset 0 1px 0 rgba(255, 212, 0, 0.18);
+}
+
+.neo-btn-yellow {
+  background-color: #FFD400;
+  color: #080808;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background-color 0.2s ease;
+}
+
+.neo-btn-yellow:hover:not(:disabled) {
+  background-color: #ffe03d;
+  box-shadow: 0 0 28px rgba(255, 212, 0, 0.36);
+}
+
+.neo-btn-yellow:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .neo-pulse-ring {
+    animation: none;
+  }
+}

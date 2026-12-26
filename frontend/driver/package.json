@@ -11,7 +11,10 @@
   },
   "dependencies": {
     "axios": "^1.18.1",
+    "framer-motion": "^15.0.3",
+    "gsap": "^3.15.1",
     "leaflet": "^1.9.4",
+    "lucide-react": "^1.96.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-hot-toast": "^2.6.0",

@@ -9,16 +9,32 @@ import DriverProtectWrapper from './componenets/DriverProtectWrapper';
 function App() {
   return (
     <BrowserRouter>
-      <Toaster position="top-center" />
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          style: {
+            background: '#111111',
+            color: '#FFFFFF',
+            border: '1px solid #252525',
+            fontSize: '13px',
+          },
+          success: {
+            iconTheme: { primary: '#FFD400', secondary: '#080808' },
+          },
+        }}
+      />
       <Routes>
         <Route path="/" element={<DriverLogin />} />
         <Route path="/driverlogin" element={<DriverLogin />} />
         <Route path="/driverregister" element={<DriverRegister />} />
-        <Route path="/driverhome" element={
-          <DriverProtectWrapper>
-            <DriverHome />
-          </DriverProtectWrapper>
-        } />
+        <Route
+          path="/driverhome"
+          element={
+            <DriverProtectWrapper>
+              <DriverHome />
+            </DriverProtectWrapper>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );

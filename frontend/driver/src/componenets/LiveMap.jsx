@@ -1,132 +1,249 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
-import markerIcon from 'leaflet/dist/images/marker-icon.png';
-import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+import { Plus, Minus, Crosshair, Route, Clock } from 'lucide-react';
 
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-    iconUrl: markerIcon,
-    iconRetinaUrl: markerIcon2x,
-    shadowUrl: markerShadow,
+const pickupIcon = new L.DivIcon({
+  html: `
+    <div style="position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;">
+      <span class="neo-pulse-ring" style="position:absolute;inset:0;border-radius:9999px;background:rgba(255,212,0,0.45);"></span>
+      <span style="position:relative;width:14px;height:14px;border-radius:9999px;background:#FFD400;border:3px solid #080808;box-shadow:0 0 12px rgba(255,212,0,0.9);"></span>
+    </div>
+  `,
+  className: 'neo-pickup-marker',
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
 });
 
-const driverIcon = new L.DivIcon({
-    html: '<div style="font-size:24px;">🚖</div>',
-    className: 'driver-icon',
-    iconSize: [30, 30],
-    iconAnchor: [15, 15],
+const destinationIcon = new L.DivIcon({
+  html: `
+    <div style="position:relative;width:26px;height:26px;display:flex;align-items:center;justify-content:center;">
+      <span style="width:14px;height:14px;border-radius:3px;background:#FFFFFF;border:3px solid #080808;box-shadow:0 0 14px rgba(255,255,255,0.65);"></span>
+    </div>
+  `,
+  className: 'neo-dest-marker',
+  iconSize: [26, 26],
+  iconAnchor: [13, 13],
 });
+
+function createDriverIcon(heading = 0) {
+  return new L.DivIcon({
+    html: `
+      <div style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;transform:rotate(${heading}deg);transition:transform 0.4s ease;">
+        <div style="width:32px;height:32px;border-radius:9999px;background:rgba(8,8,8,0.94);border:1.5px solid #FFD400;box-shadow:0 0 18px rgba(255,212,0,0.55);display:flex;align-items:center;justify-content:center;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L17 19L12 15.5L7 19L12 2Z" fill="#FFD400"/>
+          </svg>
+        </div>
+      </div>
+    `,
+    className: 'neo-driver-marker',
+    iconSize: [38, 38],
+    iconAnchor: [19, 19],
+  });
+}
 
 function decodePolyline(encoded) {
-    if (!encoded) return [];
-    const points = [];
-    let index = 0;
-    let lat = 0;
-    let lng = 0;
+  if (!encoded) return [];
+  const points = [];
+  let index = 0;
+  let lat = 0;
+  let lng = 0;
 
-    while (index < encoded.length) {
-        let shift = 0;
-        let result = 0;
-        let byte;
-        do {
-            byte = encoded.charCodeAt(index++) - 63;
-            result |= (byte & 0x1f) << shift;
-            shift += 5;
-        } while (byte >= 0x20);
-        const deltaLat = result & 1 ? ~(result >> 1) : result >> 1;
-        lat += deltaLat;
+  while (index < encoded.length) {
+    let shift = 0;
+    let result = 0;
+    let byte;
+    do {
+      byte = encoded.charCodeAt(index++) - 63;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20);
+    const deltaLat = result & 1 ? ~(result >> 1) : result >> 1;
+    lat += deltaLat;
 
-        shift = 0;
-        result = 0;
-        do {
-            byte = encoded.charCodeAt(index++) - 63;
-            result |= (byte & 0x1f) << shift;
-            shift += 5;
-        } while (byte >= 0x20);
-        const deltaLng = result & 1 ? ~(result >> 1) : result >> 1;
-        lng += deltaLng;
+    shift = 0;
+    result = 0;
+    do {
+      byte = encoded.charCodeAt(index++) - 63;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20);
+    const deltaLng = result & 1 ? ~(result >> 1) : result >> 1;
+    lng += deltaLng;
 
-        points.push([lat / 1e5, lng / 1e5]);
+    points.push([lat / 1e5, lng / 1e5]);
+  }
+  return points;
+}
+
+function MapBounds({ positions, center, recenterTrigger }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (positions.length > 1) {
+      map.fitBounds(positions, { padding: [70, 70], maxZoom: 15, animate: true });
+    } else if (center) {
+      map.setView(center, map.getZoom());
     }
-    return points;
+  }, [positions, center, map]);
+
+  useEffect(() => {
+    if (recenterTrigger > 0 && center) {
+      map.flyTo(center, 15, { duration: 0.8 });
+    }
+  }, [recenterTrigger, center, map]);
+
+  return null;
 }
 
-function MapBounds({ positions, center }) {
-    const map = useMap();
+function MapControls({ onRecenter }) {
+  const map = useMap();
 
-    useEffect(() => {
-        if (positions.length > 1) {
-            map.fitBounds(positions, { padding: [50, 50] });
-        } else if (center) {
-            map.setView(center, map.getZoom());
-        }
-    }, [positions, center, map]);
-
-    return null;
+  return (
+    <div className="absolute right-4 top-24 z-[450] flex flex-col gap-2">
+      <div className="neo-glass rounded-xl overflow-hidden flex flex-col shadow-2xl">
+        <button
+          type="button"
+          onClick={() => map.zoomIn()}
+          aria-label="Zoom in"
+          className="w-10 h-10 flex items-center justify-center text-white hover:text-[#FFD400] hover:bg-[#171717] transition border-b border-[#252525]"
+        >
+          <Plus className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => map.zoomOut()}
+          aria-label="Zoom out"
+          className="w-10 h-10 flex items-center justify-center text-white hover:text-[#FFD400] hover:bg-[#171717] transition"
+        >
+          <Minus className="w-4 h-4" />
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={onRecenter}
+        title="Center on captain GPS"
+        aria-label="Center on captain GPS"
+        className="neo-glass w-10 h-10 rounded-xl flex items-center justify-center text-[#FFD400] hover:bg-[#FFD400] hover:text-[#080808] transition shadow-2xl"
+      >
+        <Crosshair className="w-4 h-4" />
+      </button>
+    </div>
+  );
 }
 
-function LiveMap({ driverLocation, pickup, destination, route }) {
-    const decodedRoute = useMemo(() => decodePolyline(route), [route]);
+function LiveMap({ driverLocation, pickup, destination, route, distanceKm, etaMinutes, statusLabel }) {
+  const [recenterTrigger, setRecenterTrigger] = useState(0);
+  const prevDriverRef = useRef(null);
+  const [heading, setHeading] = useState(0);
 
-    const markerPositions = useMemo(() => {
-        const pts = [];
-        if (driverLocation?.latitude != null && driverLocation?.longitude != null) {
-            pts.push([driverLocation.latitude, driverLocation.longitude]);
-        }
-        if (pickup?.latitude != null && pickup?.longitude != null) {
-            pts.push([pickup.latitude, pickup.longitude]);
-        }
-        if (destination?.latitude != null && destination?.longitude != null) {
-            pts.push([destination.latitude, destination.longitude]);
-        }
-        return pts;
-    }, [driverLocation, pickup, destination]);
+  const decodedRoute = useMemo(() => decodePolyline(route), [route]);
 
-    const center = useMemo(() => {
-        if (driverLocation?.latitude != null && driverLocation?.longitude != null) {
-            return [driverLocation.latitude, driverLocation.longitude];
-        }
-        if (pickup?.latitude != null && pickup?.longitude != null) {
-            return [pickup.latitude, pickup.longitude];
-        }
-        return [28.6139, 77.209];
-    }, [driverLocation, pickup]);
+  useEffect(() => {
+    if (
+      driverLocation?.latitude != null &&
+      prevDriverRef.current?.latitude != null &&
+      (driverLocation.latitude !== prevDriverRef.current.latitude ||
+        driverLocation.longitude !== prevDriverRef.current.longitude)
+    ) {
+      const dLat = driverLocation.latitude - prevDriverRef.current.latitude;
+      const dLng = driverLocation.longitude - prevDriverRef.current.longitude;
+      setHeading((Math.atan2(dLng, dLat) * 180) / Math.PI);
+    }
+    prevDriverRef.current = driverLocation;
+  }, [driverLocation]);
 
-    return (
-        <div className="h-full w-full z-0 relative">
-            <MapContainer
-                center={center}
-                zoom={13}
-                zoomControl={false}
-                style={{ height: '100%', width: '100%', zIndex: 0 }}
-            >
-                <TileLayer
-                    url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                />
-                <MapBounds positions={markerPositions} center={center} />
+  const driverIcon = useMemo(() => createDriverIcon(heading), [heading]);
 
-                {driverLocation && (
-                    <Marker
-                        position={[driverLocation.latitude, driverLocation.longitude]}
-                        icon={driverIcon}
-                    />
-                )}
-                {pickup?.latitude != null && (
-                    <Marker position={[pickup.latitude, pickup.longitude]} />
-                )}
-                {destination?.latitude != null && (
-                    <Marker position={[destination.latitude, destination.longitude]} />
-                )}
-                {decodedRoute.length > 0 && (
-                    <Polyline positions={decodedRoute} color="#000000" weight={4} opacity={0.8} />
-                )}
-            </MapContainer>
+  const markerPositions = useMemo(() => {
+    const pts = [];
+    if (driverLocation?.latitude != null && driverLocation?.longitude != null) {
+      pts.push([driverLocation.latitude, driverLocation.longitude]);
+    }
+    if (pickup?.latitude != null && pickup?.longitude != null) {
+      pts.push([pickup.latitude, pickup.longitude]);
+    }
+    if (destination?.latitude != null && destination?.longitude != null) {
+      pts.push([destination.latitude, destination.longitude]);
+    }
+    return pts;
+  }, [driverLocation, pickup, destination]);
+
+  const center = useMemo(() => {
+    if (driverLocation?.latitude != null && driverLocation?.longitude != null) {
+      return [driverLocation.latitude, driverLocation.longitude];
+    }
+    if (pickup?.latitude != null && pickup?.longitude != null) {
+      return [pickup.latitude, pickup.longitude];
+    }
+    return [28.6139, 77.209];
+  }, [driverLocation, pickup]);
+
+  return (
+    <div className="h-full w-full z-0 relative bg-[#080808]">
+      {(statusLabel || distanceKm != null || etaMinutes != null) && (
+        <div className="absolute top-24 left-4 lg:left-[440px] z-[450] pointer-events-none">
+          <div className="neo-glass rounded-xl px-3.5 py-2 flex items-center gap-4 shadow-2xl border border-[#252525]">
+            {statusLabel && (
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#FFD400] animate-pulse" />
+                <span className="text-[11px] font-display font-semibold uppercase tracking-[0.14em] text-white">
+                  {statusLabel}
+                </span>
+              </div>
+            )}
+            {distanceKm != null && (
+              <div className="flex items-center gap-1.5 text-xs text-[#929292]">
+                <Route className="w-3.5 h-3.5 text-[#FFD400]" />
+                <span className="font-semibold text-white">{Number(distanceKm).toFixed(1)}</span> km
+              </div>
+            )}
+            {etaMinutes != null && (
+              <div className="flex items-center gap-1.5 text-xs text-[#929292]">
+                <Clock className="w-3.5 h-3.5 text-[#FFD400]" />
+                <span className="font-semibold text-white">{Math.ceil(Number(etaMinutes))}</span> min
+              </div>
+            )}
+          </div>
         </div>
-    );
+      )}
+
+      <MapContainer
+        center={center}
+        zoom={13}
+        zoomControl={false}
+        style={{ height: '100%', width: '100%', zIndex: 0 }}
+      >
+        <TileLayer
+          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        />
+        <MapBounds positions={markerPositions} center={center} recenterTrigger={recenterTrigger} />
+        <MapControls onRecenter={() => setRecenterTrigger((n) => n + 1)} />
+
+        {driverLocation && (
+          <Marker
+            position={[driverLocation.latitude, driverLocation.longitude]}
+            icon={driverIcon}
+          />
+        )}
+        {pickup?.latitude != null && (
+          <Marker position={[pickup.latitude, pickup.longitude]} icon={pickupIcon} />
+        )}
+        {destination?.latitude != null && (
+          <Marker position={[destination.latitude, destination.longitude]} icon={destinationIcon} />
+        )}
+        {decodedRoute.length > 0 && (
+          <>
+            <Polyline positions={decodedRoute} color="#FFD400" weight={10} opacity={0.2} />
+            <Polyline positions={decodedRoute} color="#FFD400" weight={4} opacity={0.95} />
+          </>
+        )}
+      </MapContainer>
+    </div>
+  );
 }
 
 export default LiveMap;

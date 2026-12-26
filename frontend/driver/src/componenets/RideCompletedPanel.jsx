@@ -1,48 +1,57 @@
 import React from 'react';
+import { motion } from 'framer-motion';
+import { CheckCircle2, ArrowRight } from 'lucide-react';
 
 function RideCompletedPanel({ ride, onFinish }) {
-    if (!ride) return null;
-    const rider = ride.rider || ride.user;
+  if (!ride) return null;
+  const rider = ride.rider || ride.user;
 
-    return (
-        <div className="fixed bottom-0 left-0 right-0 z-20 bg-white rounded-t-2xl p-6 shadow-2xl">
-            <div className="flex flex-col items-center mb-6">
-                <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mb-4">
-                    <span className="text-4xl">✓</span>
-                </div>
-                <h2 className="text-2xl font-bold text-gray-900">Ride Completed</h2>
-                <p className="text-gray-500 mt-2">
-                    Great job! Your ride has been completed successfully.
-                </p>
-            </div>
-
-            <div className="bg-gray-100 rounded-xl p-5 mb-6">
-                <div className="flex justify-between mb-3">
-                    <span className="text-gray-500">Rider</span>
-                    <span className="font-semibold capitalize">
-                        {rider?.fullname?.firstname} {rider?.fullname?.lastname}
-                    </span>
-                </div>
-
-                <div className="flex justify-between mb-3 gap-4">
-                    <span className="text-gray-500">Destination</span>
-                    <span className="font-semibold text-right">{ride.destination}</span>
-                </div>
-
-                <div className="flex justify-between">
-                    <span className="text-gray-500">Earnings</span>
-                    <span className="font-bold text-lg">₹{ride.fare}</span>
-                </div>
-            </div>
-
-            <button
-                onClick={onFinish}
-                className="w-full bg-black text-white py-4 rounded-xl font-semibold hover:bg-gray-900 transition"
-            >
-                Back to Waiting
-            </button>
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.96 }}
+      animate={{ opacity: 1, scale: 1 }}
+      className="flex flex-col gap-4 text-center"
+    >
+      <div className="flex flex-col items-center pt-2">
+        <div className="w-16 h-16 rounded-2xl bg-[#FFD400]/15 border border-[#FFD400] flex items-center justify-center neo-glow-yellow mb-3">
+          <CheckCircle2 className="w-8 h-8 text-[#FFD400]" />
         </div>
-    );
+        <span className="text-[10px] font-display uppercase tracking-[0.22em] text-[#FFD400]">
+          Mission Accomplished
+        </span>
+        <h2 className="font-display text-2xl font-bold text-white mt-1">Ride Completed</h2>
+        <p className="text-xs text-[#929292] mt-1">
+          Earnings have been credited to your captain ledger.
+        </p>
+      </div>
+
+      <div className="p-4 rounded-xl bg-[#111111] border border-[#252525] space-y-2.5 text-xs text-left">
+        <div className="flex justify-between">
+          <span className="text-[#929292]">Passenger</span>
+          <span className="font-semibold text-white capitalize">
+            {rider?.fullname?.firstname} {rider?.fullname?.lastname}
+          </span>
+        </div>
+        <div className="flex justify-between gap-4">
+          <span className="text-[#929292] shrink-0">Destination</span>
+          <span className="font-medium text-white truncate">{ride.destination}</span>
+        </div>
+        <div className="pt-2 border-t border-[#252525] flex justify-between items-center">
+          <span className="text-[#929292]">Trip Earnings</span>
+          <span className="font-display text-xl font-bold text-[#FFD400]">₹{ride.fare}</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={onFinish}
+        className="neo-btn-yellow w-full py-3.5 rounded-xl font-display font-bold text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2"
+      >
+        Return to Standby
+        <ArrowRight className="w-4 h-4" />
+      </button>
+    </motion.div>
+  );
 }
 
 export default RideCompletedPanel;
